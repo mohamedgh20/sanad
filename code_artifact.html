@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سَند — نظام متابعة المكالمات والمبيعات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f5fb;
+  --card:#ffffff;
+  --tx:#0f1b33;
+  --mut:#5d6b86;
+  --bd:#dce4f2;
+  --navy:#0b2545;
+  --pri:#13407f;
+  --teal:#0f8b8d;
+  --teal-l:#22b8ba;
+  --gold:#c8a24a;
+  --ok:#14915a;
+  --no:#d23a4e;
+  --warn:#d98e1f;
+  --tip:#eff5fc;
+  --logo-primary:#0b2545;
+  --logo-secondary:#13407f;
+  --logo-accent:#0f8b8d;
+  --logo-gold:#c8a24a;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#080f1c;
+    --card:#101a2e;
+    --tx:#ebf0fc;
+    --mut:#93a2c2;
+    --bd:#1f304d;
+    --pri:#5b9dff;
+    --teal:#1fb5b8;
+    --teal-l:#4ae0e2;
+    --tip:#15223a;
+    --ok:#3ecf8e;
+    --no:#ff6b7f;
+    --logo-primary:#dce9ff;
+    --logo-secondary:#6aa6ff;
+    --logo-accent:#2ee6e8;
+    --logo-gold:#e0b95c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#080f1c;
+  --card:#101a2e;
+  --tx:#ebf0fc;
+  --mut:#93a2c2;
+  --bd:#1f304d;
+  --pri:#5b9dff;
+  --teal:#1fb5b8;
+  --teal-l:#4ae0e2;
+  --tip:#15223a;
+  --ok:#3ecf8e;
+  --no:#ff6b7f;
+  --logo-primary:#dce9ff;
+  --logo-secondary:#6aa6ff;
+  --logo-accent:#2ee6e8;
+  --logo-gold:#e0b95c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 12% 8%,rgba(15,139,141,.09),transparent 36%),
+    radial-gradient(circle at 88% 18%,rgba(19,64,127,.11),transparent 42%),
+    var(--bg);
+  color:var(--tx);
+  font-family:'Cairo',system-ui,'Segoe UI',Tahoma,sans-serif;
+  line-height:1.65;
+  overflow-x:hidden;
+}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
+.wrap{max-width:1060px;margin:0 auto;padding:14px}
+
+/* شريط الهيدر */
+.top{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:color-mix(in srgb,var(--card) 88%,transparent);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--bd);
+  border-radius:20px;padding:10px 18px;margin-bottom:14px;
+  box-shadow:0 8px 26px rgba(11,37,69,.07);
+  animation:slideDown .55s cubic-bezier(.2,.85,.25,1) both;
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+
+/* شعار سَند المدمج بدون خلفية بيضاء */
+.logo-mark{
+  display:inline-flex;align-items:center;gap:10px;
+  background:transparent;border:0;padding:2px 4px;
+  cursor:default;flex:none;
+  transition:transform .35s cubic-bezier(.2,.9,.3,1.2),filter .35s ease;
+}
+.logo-mark:hover{
+  transform:translateY(-2px) scale(1.03);
+  filter:drop-shadow(0 8px 18px rgba(15,139,141,.28));
+}
+.logo-svg{width:40px;height:36px;flex:none;overflow:visible}
+.logo-word{line-height:1.12;text-align:right}
+.logo-word strong{
+  display:block;font-size:1.18rem;font-weight:900;
+  color:var(--logo-primary);letter-spacing:-.3px;
+  transition:color .3s ease;
+}
+.logo-word span{
+  display:block;font-size:.66rem;font-weight:800;
+  color:var(--logo-accent);letter-spacing:1.5px;text-transform:uppercase;
+}
+.logo-mark.on-dark .logo-word strong{color:#ffffff}
+.logo-mark.on-dark .logo-word span{color:#4ae0e2}
+
+/* حركات اللوجو والموجات الصوتية */
+.wave-bar{transform-box:fill-box;transform-origin:center;animation:wavePulse 2s ease-in-out infinite}
+.wave-bar.b2{animation-delay:.22s}
+.wave-bar.b3{animation-delay:.44s}
+@keyframes wavePulse{
+  0%,100%{transform:scaleY(.78);opacity:.82}
+  50%{transform:scaleY(1.36);opacity:1}
+}
+.check-stroke{
+  stroke-dasharray:46;stroke-dashoffset:0;
+  animation:checkPulse 3.6s ease-in-out infinite;
+}
+@keyframes checkPulse{
+  0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 transparent)}
+  50%{transform:scale(1.06);filter:drop-shadow(0 0 6px rgba(34,184,186,.45))}
+}
+.logo-halo{
+  transform-box:fill-box;transform-origin:center;
+  animation:haloBeat 2.8s ease-out infinite;
+}
+@keyframes haloBeat{
+  0%{transform:scale(.88);opacity:.55}
+  100%{transform:scale(1.45);opacity:0}
+}
+
+.brand{flex:1;min-width:140px}
+.brand input{
+  border:0;background:none;font:inherit;font-weight:800;
+  font-size:1.08rem;color:var(--tx);padding:0;width:100%;outline:0;
+}
+.brand input:focus{color:var(--pri)}
+.brand small{color:var(--mut);font-size:.8rem;display:block}
+.ibtn{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--bd);background:var(--bg);color:var(--mut);
+  border-radius:11px;padding:7px 12px;font:inherit;font-size:.82rem;font-weight:700;
+  cursor:pointer;transition:.2s;
+}
+.ibtn:hover{color:var(--tx);border-color:var(--teal);transform:translateY(-1px)}
+.chip{
+  background:linear-gradient(135deg,rgba(15,139,141,.12),rgba(19,64,127,.12));
+  border:1px solid rgba(15,139,141,.35);
+  color:var(--tx);border-radius:11px;padding:6px 12px;
+  font-size:.82rem;font-weight:800;white-space:nowrap;
+}
+.user-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--tip);border:1px solid var(--bd);
+  border-radius:12px;padding:4px 10px 4px 6px;font-size:.78rem;
+}
+.user-pill img{
+  width:28px;height:28px;border-radius:50%;object-fit:cover;
+  border:1.5px solid var(--teal);
+}
+.user-pill .u-meta{line-height:1.15;text-align:right}
+.user-pill .u-meta b{display:block;font-size:.8rem;color:var(--tx)}
+.user-pill .u-meta span{display:block;font-size:.68rem;color:var(--mut);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sync-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--bd);background:var(--bg);color:var(--mut);
+  border-radius:11px;padding:6px 10px;font-size:.76rem;font-weight:700;
+  white-space:nowrap;
+}
+.sync-pill.ok{border-color:rgba(20,145,90,.35);color:var(--ok)}
+.sync-pill.warn{border-color:rgba(217,142,31,.35);color:var(--warn)}
+
+/* قسم الواجهة البصرية المتحركة (Hero) */
+.hero{
+  position:relative;overflow:hidden;border-radius:28px;
+  background:radial-gradient(110% 140% at 85% 10%,#1b529e 0%,var(--navy) 55%,#061326 100%);
+  box-shadow:0 20px 46px rgba(11,37,69,.26);
+  display:grid;grid-template-columns:1.25fr .85fr;align-items:center;
+  min-height:290px;
+}
+.hero-grid{
+  position:absolute;inset:0;opacity:.14;
+  background-image:linear-gradient(rgba(255,255,255,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.3) 1px,transparent 1px);
+  background-size:36px 36px;
+  animation:gridDrift 22s linear infinite;
+}
+@keyframes gridDrift{from{background-position:0 0}to{background-position:36px 36px}}
+.hero-glow{
+  position:absolute;width:360px;height:360px;border-radius:50%;
+  background:radial-gradient(circle,rgba(34,184,186,.34),transparent 70%);
+  left:4%;top:-10%;pointer-events:none;
+  animation:orbFloat 7s ease-in-out infinite alternate;
+}
+.hero-wave-bg{
+  position:absolute;inset:0;pointer-events:none;opacity:.22;
+  background:radial-gradient(circle at 22% 52%,rgba(74,224,226,.22),transparent 48%),
+             radial-gradient(circle at 75% 25%,rgba(200,162,74,.18),transparent 45%);
+  animation:ambientShift 9s ease-in-out infinite alternate;
+}
+@keyframes ambientShift{
+  from{transform:scale(1) translateY(0)}
+  to{transform:scale(1.06) translateY(-8px)}
+}
+@keyframes orbFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(24px,28px) scale(1.12)}}
+
+.hero .cap{position:relative;z-index:2;padding:38px 34px 52px;color:#fff}
+
+/* عرض اللوجو الكبير المتحرك داخل الـ Hero بدون خلفية بيضاء */
+.hero-visual{
+  position:relative;z-index:2;display:grid;place-items:center;
+  padding:24px 20px 44px;
+}
+.ring{
+  position:absolute;border-radius:50%;pointer-events:none;
+  border:1px dashed rgba(74,224,226,.38);
+  animation:spinSlow 26s linear infinite;
+}
+.ring.r1{width:205px;height:205px}
+.ring.r2{width:262px;height:262px;border-style:solid;border-color:rgba(200,162,74,.24);animation-direction:reverse;animation-duration:34s}
+.sonar-wave{
+  position:absolute;width:150px;height:150px;border-radius:50%;pointer-events:none;
+  border:1.5px solid rgba(74,224,226,.45);
+  animation:sonarExpand 3s cubic-bezier(.16,.84,.44,1) infinite;
+}
+.sonar-wave.s2{animation-delay:1.5s}
+@keyframes sonarExpand{
+  0%{transform:scale(.75);opacity:.75}
+  100%{transform:scale(1.85);opacity:0}
+}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+
+.brand-showcase{
+  position:relative;background:transparent;border:0;
+  padding:14px 18px;text-align:center;color:#fff;
+  filter:drop-shadow(0 14px 28px rgba(0,0,0,.35));
+  animation:heroFloat 4.4s ease-in-out infinite;
+}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.brand-showcase svg{width:118px;height:98px;display:block;margin:0 auto 4px;overflow:visible}
+.brand-showcase b{display:block;font-size:2rem;font-weight:900;color:#ffffff;line-height:1.1;text-shadow:0 4px 18px rgba(0,0,0,.35)}
+.brand-showcase span{display:block;font-size:.82rem;font-weight:800;color:#4ae0e2;letter-spacing:2.5px;margin-top:3px}
+.brand-showcase small{display:block;font-size:.7rem;font-weight:700;color:var(--gold);letter-spacing:1.2px;margin-top:4px}
+
+.float-pill{
+  position:absolute;background:rgba(11,37,69,.72);color:#fff;
+  border:1px solid rgba(74,224,226,.4);border-radius:14px;
+  padding:6px 12px;font-size:.75rem;font-weight:700;
+  display:flex;align-items:center;gap:6px;
+  box-shadow:0 10px 24px rgba(0,0,0,.25);
+  backdrop-filter:blur(8px);
+}
+.fp1{top:18px;right:14px;animation:pillBob 3.6s ease-in-out infinite}
+.fp2{bottom:34px;left:12px;animation:pillBob 4.2s ease-in-out infinite reverse}
+@keyframes pillBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:#4ae0e2;box-shadow:0 0 0 0 rgba(74,224,226,.7);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(74,224,226,0)}100%{box-shadow:0 0 0 0 rgba(74,224,226,0)}}
+
+.hero .cap h2{margin:14px 0 0;font-size:2.15rem;line-height:1.28;font-weight:900}
+.hero .cap h2 em{color:var(--gold);font-style:normal}
+.hero .cap p{font-size:1rem;margin:12px 0 22px;max-width:500px;opacity:.92}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.cta button{
+  position:relative;overflow:hidden;
+  font:inherit;font-weight:800;border-radius:30px;
+  padding:11px 25px;cursor:pointer;border:2px solid var(--gold);transition:.25s;
+}
+.cta button:hover{transform:translateY(-2px)}
+.b1{background:var(--gold);color:#0b2545}
+.b1::after{
+  content:"";position:absolute;top:0;left:-100%;width:60%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:skewX(-25deg);animation:shimmer 3.8s infinite;
+}
+@keyframes shimmer{0%,60%{left:-100%}100%{left:160%}}
+.b2{background:rgba(255,255,255,.07);color:#fff;border-color:rgba(255,255,255,.35)!important;backdrop-filter:blur(4px)}
+
+/* بطاقات الإحصائيات */
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:var(--card);border:1px solid var(--bd);border-radius:22px;
+  margin:-34px 18px 22px;position:relative;z-index:3;
+  box-shadow:0 14px 36px rgba(15,27,51,.12);
+}
+.stats div{text-align:center;padding:16px 8px;border-inline-start:1px solid var(--bd);transition:.2s}
+.stats div:hover{background:var(--tip)}
+.stats div:first-child{border:0;border-radius:0 22px 22px 0}
+.stats div:last-child{border-radius:22px 0 0 22px}
+.stats b{display:block;font-size:1.7rem;font-weight:900;color:var(--pri)}
+.stats span{color:var(--mut);font-size:.82rem;font-weight:600}
+
+.sh{text-align:center;margin:8px 0 18px}
+.sh small{color:var(--teal);font-weight:800;letter-spacing:.3px}
+.sh h3{margin:2px 0;font-size:1.55rem;font-weight:800}
+.sh p{margin:0;color:var(--mut)}
+
+.tabs{
+  display:flex;gap:5px;background:var(--card);border:1px solid var(--bd);
+  border-radius:40px;padding:6px;max-width:680px;margin:0 auto 22px;
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:5;
+  box-shadow:0 8px 24px rgba(15,27,51,.07);
+}
+.tabs button{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+  border:0;background:none;color:var(--mut);font:inherit;font-weight:700;
+  padding:10px 8px;border-radius:30px;cursor:pointer;transition:.25s;
+}
+.tabs button:hover{color:var(--tx)}
+.tabs button.on{background:var(--navy);color:#fff;box-shadow:0 6px 18px rgba(11,37,69,.3)}
+.tabs button.on .i{color:var(--gold)}
+
+section:not(.hide){animation:fadeRise .4s ease both}
+@keyframes fadeRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.card{
+  background:var(--card);border:1px solid var(--bd);border-radius:22px;
+  padding:22px;margin-bottom:14px;box-shadow:0 6px 22px rgba(15,27,51,.05);
+}
+.card h2{font-size:1.06rem;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.card h2 .i{
+  background:var(--tip);color:var(--teal);padding:7px;
+  width:34px;height:34px;border-radius:10px;
+}
+label{display:block;font-size:.85rem;color:var(--mut);margin:12px 0 5px;font-weight:700}
+input,select,textarea{
+  width:100%;font:inherit;color:var(--tx);background:var(--bg);
+  border:1px solid var(--bd);border-radius:11px;padding:10px 12px;transition:.2s;
+}
+textarea{min-height:68px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st button{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font:inherit;font-weight:700;padding:13px;border-radius:12px;
+  border:2px solid var(--bd);background:var(--bg);color:var(--tx);cursor:pointer;transition:.22s cubic-bezier(.2,.85,.25,1);
+}
+.st button:hover{transform:translateY(-2px)}
+.st button.on{animation:outcomePop .32s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes outcomePop{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.st .ok.on{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 8px 20px rgba(20,145,90,.28)}
+.st .no.on{background:var(--no);border-color:var(--no);color:#fff;box-shadow:0 8px 20px rgba(210,58,78,.28)}
+.go{
+  width:100%;margin-top:18px;padding:13px 16px;border:0;border-radius:12px;
+  background:linear-gradient(135deg,var(--navy),var(--pri));color:#fff;
+  font:inherit;font-weight:700;font-size:1rem;cursor:pointer;
+  box-shadow:0 10px 22px rgba(11,37,69,.25);transition:.22s cubic-bezier(.2,.85,.25,1);
+}
+.go:hover{transform:translateY(-2px);box-shadow:0 14px 26px rgba(11,37,69,.32)}
+.go:active{transform:scale(.97)}
+.google-btn{
+  width:100%;margin-top:12px;padding:12px 16px;border-radius:12px;
+  border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);
+  font:inherit;font-weight:800;font-size:.96rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:.22s cubic-bezier(.2,.85,.25,1);
+  box-shadow:0 6px 18px rgba(15,27,51,.06);
+}
+.google-btn:hover{transform:translateY(-2px);border-color:var(--teal);background:var(--tip)}
+.google-btn:active{transform:scale(.98)}
+.hide{display:none}
+.toast{margin-top:12px;text-align:center;color:var(--ok);font-weight:700;min-height:24px;animation:fadeRise .3s ease both}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi{
+  background:var(--card);border:1px solid var(--bd);border-radius:18px;
+  padding:16px;display:flex;gap:12px;align-items:center;transition:.25s;
+  animation:fadeRise .45s ease both;
+}
+.kpi:nth-child(2){animation-delay:.06s}
+.kpi:nth-child(3){animation-delay:.12s}
+.kpi:nth-child(4){animation-delay:.18s}
+.kpi:nth-child(5){animation-delay:.24s}
+.leg{display:flex;justify-content:center;gap:16px;font-size:.85rem;color:var(--mut)}
+.leg em{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px}
+.bar{margin:10px 0}
+.bar .l{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:4px;gap:8px}
+.bar .t{height:9px;background:var(--bg);border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:6px;transform-origin:right;animation:barGrow .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes barGrow{from{transform:scaleX(0)}}
+
+.tip{
+  background:var(--tip);border-radius:12px;padding:12px 14px;
+  margin:10px 0;font-size:.92rem;border-inline-start:4px solid var(--teal);
+}
+.tip b{color:var(--pri)}
+.empty{color:var(--mut);text-align:center;padding:20px}
+.row{
+  border-top:1px solid var(--bd);padding:12px 0;
+  display:flex;gap:10px;justify-content:space-between;align-items:flex-start;
+}
+.row:first-child{border-top:0}
+.row small{color:var(--mut);display:block}
+.pill{
+  display:inline-block;padding:2px 11px;border-radius:20px;
+  font-size:.78rem;font-weight:700;color:#fff;margin-top:4px;
+}
+.row .del,.acts button{border:0;background:none;color:var(--mut);cursor:pointer;padding:6px}
+.row .del:hover,.acts button:hover{color:var(--no)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.filters select,.filters input{flex:1;min-width:140px;width:auto}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 8px}
+.steps div{
+  background:var(--card);border:1px solid var(--bd);border-radius:20px;
+  padding:18px;transition:.25s;
+}
+.steps div:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(15,27,51,.09)}
+.steps em{font-style:normal;font-weight:900;font-size:1.9rem;color:var(--teal)}
+.steps h4{margin:2px 0 4px}
+.steps p{margin:0;color:var(--mut);font-size:.9rem}
+
+.ft{
+  background:var(--navy);color:#cfd8ea;border-radius:26px 26px 0 0;
+  margin:28px -14px -14px;padding:28px 24px;
+  display:flex;gap:20px;justify-content:space-between;align-items:center;flex-wrap:wrap;
+}
+.ft-brand{display:flex;align-items:center;gap:12px}
+.ft a{color:#cfd8ea;cursor:pointer;margin-inline-end:14px;text-decoration:none;font-weight:600}
+.ft a:hover{color:var(--gold)}
+
+.ov{
+  position:fixed;inset:0;background:rgba(5,12,28,.62);
+  backdrop-filter:blur(4px);
+  display:grid;place-items:center;z-index:50;padding:14px;
+  animation:fadeOnly .22s ease both;
+}
+@keyframes fadeOnly{from{opacity:0}to{opacity:1}}
+.ov .bx{
+  background:var(--card);border:1px solid var(--bd);border-radius:18px;
+  padding:20px;width:100%;max-width:560px;max-height:88vh;overflow:auto;
+  box-shadow:0 24px 54px rgba(5,12,28,.35);
+  animation:modalZoom .28s cubic-bezier(.2,.9,.3,1.15) both;
+}
+@keyframes modalZoom{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+.ov h3{margin:0 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.acts{display:flex;flex:none}
+.cl{cursor:pointer;text-decoration:underline dotted}
+a.go{display:block;color:#fff;text-align:center;text-decoration:none}
+
+/* شاشة تسجيل الدخول بحساب جوجل */
+.lk{
+  display:none;position:fixed;inset:0;z-index:100;
+  background:radial-gradient(circle at top,#143a73,var(--bg) 62%);
+  place-items:center;padding:16px;
+}
+.locked .lk{display:grid}
+.locked .wrap{display:none}
+.lkc{
+  background:var(--card);border:1px solid var(--bd);border-radius:26px;
+  padding:32px 26px;width:100%;max-width:410px;text-align:center;
+  box-shadow:0 22px 54px rgba(11,37,69,.22);
+  animation:modalZoom .35s cubic-bezier(.2,.9,.3,1.15) both;
+}
+.lkc h2{margin:8px 0 4px}
+.auth-divider{
+  display:flex;align-items:center;gap:10px;color:var(--mut);
+  font-size:.78rem;margin:16px 0 8px;
+}
+.auth-divider::before,.auth-divider::after{
+  content:"";flex:1;height:1px;background:var(--bd);
+}
+
+@media(max-width:820px){
+  .hero{grid-template-columns:1fr;text-align:center}
+  .hero .cap{padding:32px 20px 14px}
+  .hero .cap p{margin-inline:auto}
+  .cta{justify-content:center}
+  .hero-visual{padding:10px 20px 48px}
+}
+@media(max-width:700px){
+  .two,.grid2,.steps{grid-template-columns:1fr}
+  .hero .cap h2{font-size:1.65rem}
+  .stats{grid-template-columns:1fr 1fr;margin:-30px 8px 18px}
+  .stats div:nth-child(3){border:0}
+  .tabs button span{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body class="locked">
+
+<!-- رموز الهوية البصرية SVG المدمجة بدون خلفية بيضاء -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- شعار سَند المتكيف مع الثيم -->
+    <symbol id="sanad-logo" viewBox="0 0 120 100">
+      <circle class="logo-halo" cx="76" cy="44" r="24" fill="none" stroke="var(--logo-accent)" stroke-width="2"/>
+      <path d="M52 16 C30 16, 22 30, 34 42 C44 52, 54 56, 54 70 C54 80, 44 84, 24 84 L38 64 C46 64, 48 58, 40 50 C26 38, 22 24, 38 14 C44 10, 50 10, 56 12 Z" fill="var(--logo-primary)"/>
+      <path d="M24 84 L48 84 C58 84, 62 74, 56 64 L48 56 C44 64, 36 72, 24 84 Z" fill="var(--logo-secondary)"/>
+      <rect class="wave-bar b1" x="63" y="34" width="5" height="22" rx="2.5" fill="var(--logo-accent)"/>
+      <rect class="wave-bar b2" x="72" y="24" width="5" height="40" rx="2.5" fill="var(--logo-secondary)"/>
+      <rect class="wave-bar b3" x="81" y="32" width="5" height="24" rx="2.5" fill="var(--logo-accent)"/>
+      <path class="check-stroke" d="M84 44 L92 52 L108 32" fill="none" stroke="var(--logo-accent)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="106" cy="24" r="3" fill="var(--logo-gold)"/>
+    </symbol>
+
+    <!-- نسخة مخصصة للخلفيات الداكنة الدائمة مثل الـ Hero -->
+    <symbol id="sanad-logo-dark" viewBox="0 0 120 100">
+      <circle class="logo-halo" cx="76" cy="44" r="24" fill="none" stroke="#4ae0e2" stroke-width="2"/>
+      <path d="M52 16 C30 16, 22 30, 34 42 C44 52, 54 56, 54 70 C54 80, 44 84, 24 84 L38 64 C46 64, 48 58, 40 50 C26 38, 22 24, 38 14 C44 10, 50 10, 56 12 Z" fill="#ffffff"/>
+      <path d="M24 84 L48 84 C58 84, 62 74, 56 64 L48 56 C44 64, 36 72, 24 84 Z" fill="#7ab3ff"/>
+      <rect class="wave-bar b1" x="63" y="34" width="5" height="22" rx="2.5" fill="#4ae0e2"/>
+      <rect class="wave-bar b2" x="72" y="24" width="5" height="40" rx="2.5" fill="#7ab3ff"/>
+      <rect class="wave-bar b3" x="81" y="32" width="5" height="24" rx="2.5" fill="#4ae0e2"/>
+      <path class="check-stroke" d="M84 44 L92 52 L108 32" fill="none" stroke="#4ae0e2" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="106" cy="24" r="3.2" fill="#e0b95c"/>
+    </symbol>
+
+    <!-- أيقونة Google G -->
+    <symbol id="google-g" viewBox="0 0 24 24">
+      <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.88z"/>
+      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.25v3.1C3.22 21.3 7.28 24 12 24z"/>
+      <path fill="#FBBC05" d="M5.28 15.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.25A11.97 11.97 0 0 0 0 13c0 1.94.46 3.77 1.25 5.38l4.03-3.1z"/>
+      <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.28 0 3.22 2.7 1.25 6.62l4.03 3.1c.95-2.85 3.6-4.97 6.72-4.97z"/>
+    </symbol>
+
+    <symbol id="phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+    <symbol id="ok" viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></symbol>
+    <symbol id="no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="cash" viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+    <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+    <symbol id="user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  </defs>
+</svg>
+
+<!-- شاشة تسجيل الدخول بحساب جوجل -->
+<div class="lk" id="authScreen">
+  <div class="lkc">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:6px">
+      <button class="ibtn" id="lkLangBtn" type="button">🌐 English</button>
+    </div>
+    <div class="logo-mark" style="justify-content:center;margin-bottom:8px">
+      <svg class="logo-svg" style="width:54px;height:46px"><use href="#sanad-logo"/></svg>
+      <div class="logo-word">
+        <strong>سَند</strong>
+        <span>SANAD</span>
+      </div>
+    </div>
+    <h2 id="lkN" style="font-size:1.2rem">نظام متابعة المكالمات</h2>
+    <p id="lkT" style="color:var(--mut);margin:0 0 12px;font-size:.9rem">سجّل دخولك أو أنشئ حسابك عبر إيميل جوجل</p>
+
+    <button class="google-btn" id="googleSignInBtn" type="button">
+      <svg width="20" height="20"><use href="#google-g"/></svg>
+      <span id="googleBtnTxt">المتابعة باستخدام حساب جوجل (Google)</span>
+    </button>
+
+    <div id="quickGoogleBox" style="margin-top:12px;text-align:right;background:var(--tip);border:1px solid var(--bd);border-radius:14px;padding:12px">
+      <label id="quickGoogleLbl" style="margin:0 0 6px;font-size:.8rem;color:var(--tx)">دخول مباشر بإيميل جوجل (حساب منفصل لكل إيميل):</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="quickGName" placeholder="الاسم (اختياري)" style="flex:1;min-width:120px;padding:8px 10px;font-size:.86rem">
+        <input id="quickGMail" type="email" dir="ltr" placeholder="example@gmail.com" style="flex:1.4;min-width:165px;padding:8px 10px;font-size:.86rem">
+      </div>
+      <button class="go" id="quickGSubmit" type="button" style="margin-top:10px;padding:10px 14px;font-size:.92rem">دخول فوري بحساب جوجل</button>
+    </div>
+
+    <div class="auth-divider" id="authDivTxt">أو دخول سريع محلي</div>
+    <button class="ibtn" id="guestEnterBtn" type="button" style="width:100%;justify-content:center;padding:9px">
+      متابعة على هذا الجهاز فقط
+    </button>
+
+    <div class="toast" id="lkM"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- الهيدر باللوجو المدمج وحساب جوجل -->
+  <div class="top">
+    <div class="logo-mark" title="سَند — نظام متابعة المكالمات">
+      <svg class="logo-svg"><use href="#sanad-logo"/></svg>
+      <div class="logo-word">
+        <strong>سَند</strong>
+        <span>SANAD</span>
+      </div>
+    </div>
+    <div class="brand">
+      <input id="co" value="سَند — متابعة المكالمات" aria-label="اسم النظام أو الشركة" maxlength="40">
+      <small id="hi">نظام متابعة المكالمات والمبيعات</small>
+    </div>
+
+    <div class="user-pill hide" id="userBadge">
+      <img id="userAvatar" src="" alt="صورة الحساب">
+      <div class="u-meta">
+        <b id="userName">مستخدم جوجل</b>
+        <span id="userEmail"></span>
+      </div>
+    </div>
+
+    <span class="chip" id="bal"></span>
+    <span class="sync-pill" id="syncStatus">☁️ محلي</span>
+    <button class="ibtn" id="langBtn" type="button">🌐 English</button>
+    <button class="ibtn" id="signOutBtn" type="button">🚪 خروج</button>
+    <button class="ibtn" id="thBtn" type="button">🌙 داكن</button>
+  </div>
+
+  <!-- الواجهة الترحيبية بالهوية المتحركة واللوجو الكبير -->
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-wave-bg"></div>
+    <div class="hero-glow"></div>
+    <div class="cap">
+      <span class="badge"><i class="pulse-dot"></i><span id="hTitle">سَند — نظام متابعة المكالمات</span></span>
+      <h2 id="heroHeading">كل مكالمة فرصة حجز.. <em>تابعها بالأرقام</em></h2>
+      <p id="heroSub">نظام متابعة مكالمات وطلبات السياحة والسفر والعمرة، متابعة العملاء، وحساب ربحك ونصيبك تلقائياً.</p>
+      <div class="cta">
+        <button class="b1" type="button" data-go="add" id="ctaAdd">+ سجّل مكالمة جديدة</button>
+        <button class="b2" type="button" data-go="dash" id="ctaDash">لوحة البيانات</button>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="sonar-wave"></div>
+      <div class="sonar-wave s2"></div>
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="float-pill fp1">✓ متابعة فورية</div>
+      <div class="brand-showcase">
+        <svg><use href="#sanad-logo-dark"/></svg>
+        <b>سند</b>
+        <span>SANAD</span>
+        <small>CALL FOLLOW-UP SYSTEM</small>
+      </div>
+      <div class="float-pill fp2">📊 تحليل ذكي للأداء</div>
+    </div>
+  </div>
+
+  <!-- شريط الأرقام -->
+  <div class="stats">
+    <div><b id="s1">0</b><span id="st1">إجمالي المكالمات</span></div>
+    <div><b id="s2">0</b><span id="st2">حجوزات مؤكدة</span></div>
+    <div><b id="s3">0%</b><span id="st3">نسبة النجاح</span></div>
+    <div><b id="s4">0</b><span id="st4">رصيدي هذا الشهر</span></div>
+  </div>
+
+  <nav class="tabs">
+    <button class="on" data-t="add" type="button"><svg class="i"><use href="#plus"/></svg><span id="tabAdd">مكالمة جديدة</span></button>
+    <button data-t="dash" type="button"><svg class="i"><use href="#chart"/></svg><span id="tabDash">لوحة البيانات</span></button>
+    <button data-t="log" type="button"><svg class="i"><use href="#list"/></svg><span id="tabLog">السجل</span></button>
+    <button data-t="ai" type="button"><svg class="i"><use href="#bulb"/></svg><span id="tabAi">المساعد والأهداف</span></button>
+  </nav>
+
+  <!-- تبويب تسجيل مكالمة -->
+  <section id="add">
+    <div class="sh"><small id="addKicker">تسجيل المكالمات</small><h3 id="addTitle">سجّل مكالمتك في ثوانٍ</h3><p id="addSub">اربط كل عميل بأوردراته واحسب ربحك تلقائياً</p></div>
+    <div class="card">
+      <h2><svg class="i"><use href="#phone"/></svg><span id="formCardTitle">تسجيل مكالمة</span></h2>
+      <div class="grid2">
+        <div><label id="lblClient">اسم العميل</label><input id="name" placeholder="مثال: أحمد محمود"></div>
+        <div><label id="lblPhone">رقم التليفون</label><input id="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+      </div>
+      <label id="lblSvc">نوع الطلب</label>
+      <select id="svc"></select>
+      <label id="lblOutcome">نتيجة المكالمة</label>
+      <div class="st">
+        <button type="button" class="ok" id="bOk"><svg class="i"><use href="#ok"/></svg><span id="btnOkTxt">تم الحجز</span></button>
+        <button type="button" class="no" id="bNo"><svg class="i"><use href="#no"/></svg><span id="btnNoTxt">لم يتم</span></button>
+      </div>
+      <div id="okBox" class="hide">
+        <label id="lblAmt">قيمة الحجز (جنيه) - اختياري</label>
+        <input id="amt" type="number" min="0" inputmode="numeric" placeholder="مثال: 25000">
+        <label id="lblPrf">الربح (جنيه) - اختياري</label>
+        <input id="prf" type="number" min="0" inputmode="numeric" placeholder="مثال: 3000">
+        <div class="tip" id="cm" style="margin-top:8px">نصيبك 10% من الربح يُضاف لرصيدك</div>
+      </div>
+      <div id="noBox" class="hide">
+        <label id="lblReason">سبب عدم إتمام الحجز</label>
+        <select id="reason"></select>
+      </div>
+      <label id="lblFdate">موعد المتابعة (اختياري)</label>
+      <input id="fdate" type="date">
+      <label id="lblNote">ملاحظات (اختياري)</label>
+      <textarea id="note" placeholder="أي تفصيلة تفيدك في المتابعة"></textarea>
+      <button class="go" id="save" type="button">حفظ المكالمة</button>
+      <div id="msg" class="toast"></div>
+    </div>
+  </section>
+
+  <!-- تبويب لوحة البيانات -->
+  <section id="dash" class="hide">
+    <div class="sh"><small id="dashKicker">لوحة البيانات</small><h3 id="dashTitle">أرقام مبيعاتك بوضوح</h3><p id="dashSub">ما الذي ينجح وما الذي يضيع منك الحجوزات</p></div>
+    <div class="filters">
+      <select id="range">
+        <option value="all">كل الفترة</option>
+        <option value="today">اليوم</option>
+        <option value="week">آخر 7 أيام</option>
+        <option value="month">آخر 30 يوم</option>
+      </select>
+    </div>
+    <div id="dashBody"></div>
+  </section>
+
+  <!-- تبويب السجل -->
+  <section id="log" class="hide">
+    <div class="sh"><small id="logKicker">السجل والعملاء</small><h3 id="logTitle">كل مكالماتك في مكان واحد</h3><p id="logSub">ابحث وعدّل واحتفظ بنسخة احتياطية</p></div>
+    <div class="card">
+      <h2><svg class="i"><use href="#dl"/></svg><span id="bkCardTitle">نسخة احتياطية وتصدير CSV</span></h2>
+      <div class="grid2">
+        <button class="go" id="bkU" type="button" style="margin:0">تنزيل نسخة احتياطية (JSON)</button>
+        <button class="go" id="csvU" type="button" style="margin:0;background:var(--teal)">تصدير Excel / CSV</button>
+      </div>
+      <div style="margin-top:10px">
+        <label class="ibtn" id="bkRLabel" style="width:100%;justify-content:center;padding:10px">
+          📂 استرجاع نسخة احتياطية من ملف<input type="file" id="bkR" accept=".json" hidden>
+        </label>
+      </div>
+      <div class="toast" id="bkT"></div>
+    </div>
+    <div class="card">
+      <div class="filters">
+        <select id="fs">
+          <option value="">كل الحالات</option>
+          <option value="ok">تم الحجز</option>
+          <option value="no">لم يتم</option>
+        </select>
+        <input id="fq" placeholder="بحث بالاسم أو الرقم">
+      </div>
+      <div id="logBody"></div>
+    </div>
+  </section>
+
+  <!-- تبويب المساعد والأهداف -->
+  <section id="ai" class="hide">
+    <div class="sh"><small id="aiKicker">المساعد والأهداف</small><h3 id="aiTitle">متابعاتك وأهدافك الشهرية</h3><p id="aiSub">مواعيد المتابعة، تقييم العملاء، ومقارنة الأداء</p></div>
+    <div class="card">
+      <h2><svg class="i"><use href="#target"/></svg><span id="goalsCardTitle">أهدافك</span></h2>
+      <div class="grid2">
+        <div><label id="lblGoalM">هدف الشهر (نصيبك)</label><input id="gl" type="number" min="0" inputmode="numeric"></div>
+        <div><label id="lblGoalW">هدف الأسبوع (نصيبك)</label><input id="gw" type="number" min="0" inputmode="numeric"></div>
+      </div>
+      <label id="lblGoalB">هدف عدد الصفقات الناجحة هذا الشهر</label>
+      <input id="gb" type="number" min="0" inputmode="numeric">
+      <div id="glo" style="margin-top:12px"></div>
+    </div>
+    <div class="card"><h2><svg class="i"><use href="#phone"/></svg><span id="fuCardTitle">متابعات اليوم</span></h2><div id="fu"></div></div>
+    <div class="card"><h2><svg class="i"><use href="#target"/></svg><span id="vipCardTitle">أفضل عملائك</span></h2><div id="vip"></div></div>
+    <div class="card"><h2><svg class="i"><use href="#chart"/></svg><span id="mcCardTitle">مقارنة الشهور</span></h2><div id="mc"></div></div>
+  </section>
+
+  <div class="sh" style="margin-top:34px"><small id="howKicker">طريقة العمل</small><h3 id="howTitle">كيف تتابع مبيعاتك مع سَند؟</h3><p id="howSub">ثلاث خطوات واضحة</p></div>
+  <div class="steps">
+    <div><em>01</em><h4 id="stStep1H">سجّل المكالمة</h4><p id="stStep1P">اسم العميل ورقمه ونوع الطلب والنتيجة.</p></div>
+    <div><em>02</em><h4 id="stStep2H">تابع العميل</h4><p id="stStep2P">صفحة لكل عميل لإضافة أوردراته ومواعيد المتابعة.</p></div>
+    <div><em>03</em><h4 id="stStep3H">احسب وصدّر</h4><p id="stStep3P">ربحك ونصيبك 10% وتصدير البيانات بسهولة.</p></div>
+  </div>
+
+  <footer class="ft">
+    <div class="ft-brand">
+      <div class="logo-mark on-dark" style="padding:2px 4px">
+        <svg class="logo-svg" style="width:34px;height:28px"><use href="#sanad-logo-dark"/></svg>
+        <div class="logo-word"><strong>سَند</strong><span>SANAD</span></div>
+      </div>
+      <div><b id="fco" style="color:#fff">سَند</b><br><small id="fSub">نظام متابعة المكالمات والمبيعات</small></div>
+    </div>
+    <div>
+      <a role="button" tabindex="0" data-go="add" id="ftAdd">مكالمة جديدة</a>
+      <a role="button" tabindex="0" data-go="dash" id="ftDash">لوحة البيانات</a>
+      <a role="button" tabindex="0" data-go="log" id="ftLog">السجل</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+const KEY_PREFIX='sanad_calls_v2_',CK_PREFIX='sanad_cfg_v2_',GK='sanad_google_user_v1';
+const LEGACY_KEY='sanad_calls_v1',LEGACY_CK='sanad_cfg_v1';
+
+const TOURISM_DOMAIN={
+  services:{
+    ar:['عمرة','حج','رحلة خارجية','سياحة داخلية','تذاكر طيران','حجز فنادق','تأشيرة','رحلة نيلية / كروز','أخرى'],
+    en:['Umrah','Hajj','International Tour','Domestic Trip','Flight Tickets','Hotel Booking','Visa','Nile Cruise','Other']
+  },
+  reasons:{
+    ar:{
+      'السعر مرتفع':'اعرض بدائل أقل تكلفة (فندق مختلف، طيران اقتصادي، موسم آخر) ووضّح ما يشمله السعر.',
+      'يقارن بشركات أخرى':'اسأله عن العرض المنافس وقارن بنقاط واضحة (الإلغاء، الإقامة، المرشد).',
+      'سيفكر ويرد':'حدّد موعد متابعة قبل إنهاء المكالمة وأرسل ملخص العرض على واتساب.',
+      'استعلام فقط':'اطرح أسئلة تأهيل مبكرة (الميزانية، التاريخ، عدد الأفراد).',
+      'الميزانية غير كافية':'اقترح رحلة مخصّصة لميزانيته أو خيارات قريبة.',
+      'لا توجد أماكن أو مواعيد مناسبة':'جهّز بدائل قريبة وسجّله للمتابعة فور توفر مقاعد.',
+      'مشكلة في التأشيرة أو الأوراق':'وضّح المطلوب من الأوراق بوضوح وتابع معه خطوة بخطوة.',
+      'لم يرد / مشغول':'جرّب وقتاً آخر أو أرسل رسالة واتساب قصيرة.',
+      'عدم ثقة في الشركة':'وضّح التفاصيل الرسمية وسياسة الإلغاء وقدّم إثباتات واضحة.',
+      'أخرى':'اكتب السبب في الملاحظات لمتابعته لاحقاً.'
+    },
+    en:{
+      'Price too high':'Present lower-cost options (hotel tier, airfare, dates) and clarify inclusions.',
+      'Comparing agencies':'Compare clearly on cancellation terms, hotel proximity, and inclusions.',
+      'Needs time to think':'Set a specific follow-up time and share a clear itinerary summary.',
+      'Inquiry only':'Qualify travel dates, travelers count, and budget early.',
+      'Budget constraints':'Recommend a tailored package or nearby alternative dates.',
+      'No availability / dates':'Offer close alternative dates and log for waitlist updates.',
+      'Visa or paperwork issue':'Share a clear document checklist and guide step by step.',
+      'No answer / busy':'Call back at another time or send a short WhatsApp follow-up.',
+      'Trust concerns':'Share clear terms, policies, and verifiable booking details.',
+      'Other':'Log details in notes for future follow-up.'
+    }
+  }
+};
+
+const I18N={
+  ar:{
+    langBtn:'🌐 English',
+    brandDefault:'سَند — سياحة وسفر',
+    hiDefault:'نظام متابعة مكالمات وطلبات السياحة والسفر',
+    lkTitle:'نظام متابعة مكالمات السياحة والسفر',
+    lkSub:'سجّل دخولك أو أنشئ حسابك عبر إيميل جوجل',
+    googleBtn:'المتابعة باستخدام حساب جوجل (Google)',
+    authDiv:'أو دخول سريع محلي',
+    guestBtn:'متابعة على هذا الجهاز فقط',
+    signOut:'🚪 خروج',
+    themeDark:'🌙 داكن',
+    themeLight:'☀️ فاتح',
+    heroHeading:'كل مكالمة فرصة حجز.. <em>تابعها بالأرقام</em>',
+    heroSub:'نظام متابعة مكالمات وطلبات السياحة والسفر والعمرة، متابعة العملاء، وحساب ربحك ونصيبك تلقائياً.',
+    ctaAdd:'+ سجّل مكالمة جديدة',
+    ctaDash:'لوحة البيانات',
+    st1:'إجمالي المكالمات',
+    st2:'حجوزات مؤكدة',
+    st3:'نسبة النجاح',
+    st4:'رصيدي هذا الشهر',
+    balPrefix:'رصيدي هذا الشهر: ',
+    currency:'جنيه',
+    tabAdd:'مكالمة جديدة',
+    tabDash:'لوحة البيانات',
+    tabLog:'السجل',
+    tabAi:'المساعد والأهداف',
+    addKicker:'تسجيل المكالمات',
+    addTitle:'سجّل مكالمة العميل في ثوانٍ',
+    addSub:'اربط كل عميل بحجوزاته واحسب ربحك تلقائياً',
+    formCardTitle:'تسجيل مكالمة سياحة وسفر',
+    lblClient:'اسم العميل',
+    phClient:'مثال: أحمد محمود',
+    lblPhone:'رقم التليفون',
+    phPhone:'01xxxxxxxxx',
+    lblSvc:'نوع الخدمة السياحية',
+    lblOutcome:'نتيجة المكالمة',
+    btnOk:'تم الحجز',
+    btnNo:'لم يتم',
+    lblAmt:'قيمة الحجز - اختياري',
+    phAmt:'مثال: 25000',
+    lblPrf:'الربح - اختياري',
+    phPrf:'مثال: 3000',
+    cmDefault:'نصيبك 10% من الربح يُضاف لرصيدك',
+    cmPrefix:'نصيبك (10%): ',
+    cmSuffix:' يُضاف لرصيدك',
+    lblReason:'سبب عدم إتمام الحجز',
+    lblFdate:'موعد المتابعة (اختياري)',
+    lblNote:'ملاحظات (اختياري)',
+    phNote:'أي تفصيلة تفيدك في المتابعة (الموعد، الفندق، عدد الأفراد...)',
+    saveBtn:'حفظ المكالمة',
+    dashKicker:'لوحة البيانات',
+    dashTitle:'أرقام حجوزاتك ومتابعاتك بوضوح',
+    dashSub:'ما الذي ينجح وما الذي يضيع منك الحجوزات',
+    rangeAll:'كل الفترة',
+    rangeToday:'اليوم',
+    rangeWeek:'آخر 7 أيام',
+    rangeMonth:'آخر 30 يوم',
+    logKicker:'السجل والعملاء',
+    logTitle:'كل مكالمات العملاء في مكان واحد',
+    logSub:'ابحث وعدّل واحتفظ بنسخة احتياطية',
+    bkCardTitle:'نسخة احتياطية وتصدير CSV',
+    bkJsonBtn:'تنزيل نسخة احتياطية (JSON)',
+    csvBtn:'تصدير Excel / CSV',
+    bkRestore:'📂 استرجاع نسخة احتياطية من ملف',
+    fsAll:'كل الحالات',
+    fsOk:'تم الحجز',
+    fsNo:'لم يتم',
+    fqPh:'بحث بالاسم أو الرقم',
+    aiKicker:'المساعد والأهداف',
+    aiTitle:'متابعاتك وأهدافك الشهرية',
+    aiSub:'مواعيد المتابعة، تقييم العملاء، ومقارنة الأداء',
+    goalsCardTitle:'أهدافك',
+    lblGoalM:'هدف الشهر (نصيبك)',
+    lblGoalW:'هدف الأسبوع (نصيبك)',
+    lblGoalB:'هدف عدد الحجوزات هذا الشهر',
+    fuCardTitle:'متابعات اليوم',
+    vipCardTitle:'أفضل عملائك',
+    mcCardTitle:'مقارنة الشهور',
+    howKicker:'طريقة العمل',
+    howTitle:'كيف تتابع حجوزات السياحة والسفر مع سَند؟',
+    howSub:'ثلاث خطوات واضحة',
+    st1H:'سجّل المكالمة',
+    st1P:'اسم العميل ورقمه ونوع الرحلة أو الخدمة والنتيجة.',
+    st2H:'تابع العميل',
+    st2P:'صفحة لكل عميل لإضافة حجوزاته ومواعيد المتابعة.',
+    st3H:'احسب وصدّر',
+    st3P:'ربحك ونصيبك 10% وتصدير البيانات بسهولة.',
+    fSub:'نظام متابعة مكالمات وطلبات السياحة والسفر',
+    ftAdd:'مكالمة جديدة',
+    ftDash:'لوحة البيانات',
+    ftLog:'السجل',
+    noCallsDash:'لا توجد مكالمات في هذه الفترة بعد. سجّل أول مكالمة لتظهر الأرقام هنا.',
+    noResults:'لا توجد نتائج',
+    noFollowups:'لا توجد متابعات مستحقة الآن',
+    noClients:'لا يوجد عملاء بعد',
+    noMonths:'لا توجد بيانات بعد',
+    bookedTxt:'تم الحجز',
+    notBookedTxt:'لم يتم',
+    profitLine:'الربح {p} - نصيبي {s}',
+    callsWord:'مكالمة',
+    successWord:'نجاح',
+    scheduledBadge:'موعد مجدول',
+    daysAgo:'منذ {d} يوم',
+    whatsappBtn:'واتساب',
+    doneBtn:'تم',
+    confirmTitle:'تأكيد',
+    confirmDeleteOrder:'هل تريد حذف هذا الحجز؟',
+    yesDelete:'نعم، احذف',
+    cancelBtn:'إلغاء',
+    saveBtnShort:'حفظ',
+    closeBtn:'إغلاق',
+    editOrderTitle:'تعديل الحجز',
+    newOrderTitle:'حجز جديد'
+  },
+  en:{
+    langBtn:'🌐 العربية',
+    brandDefault:'SANAD — Travel & Tourism',
+    hiDefault:'Travel, Tourism & Umrah Call Follow-up System',
+    lkTitle:'Travel & Tourism Call Tracker',
+    lkSub:'Sign in or create your account with Google',
+    googleBtn:'Continue with Google',
+    authDiv:'or quick local access',
+    guestBtn:'Continue on this device only',
+    signOut:'🚪 Sign out',
+    themeDark:'🌙 Dark',
+    themeLight:'☀️ Light',
+    heroHeading:'Every call is a booking.. <em>track it by numbers</em>',
+    heroSub:'Dedicated travel, tourism, and Umrah call follow-up workspace to track bookings, callbacks, and your commission.',
+    ctaAdd:'+ Log New Call',
+    ctaDash:'Analytics Dashboard',
+    st1:'Total Calls',
+    st2:'Confirmed Bookings',
+    st3:'Booking Rate',
+    st4:'My Balance (Month)',
+    balPrefix:'My Balance (Month): ',
+    currency:'EGP',
+    tabAdd:'New Call',
+    tabDash:'Dashboard',
+    tabLog:'Call Log',
+    tabAi:'Goals & Follow-ups',
+    addKicker:'Call Logging',
+    addTitle:'Log your travel call in seconds',
+    addSub:'Link every traveler to their bookings and compute your share automatically',
+    formCardTitle:'Log Travel Call',
+    lblClient:'Client Name',
+    phClient:'e.g. Ahmed Mahmoud',
+    lblPhone:'Phone Number',
+    phPhone:'01xxxxxxxxx',
+    lblSvc:'Travel Service Type',
+    lblOutcome:'Call Outcome',
+    btnOk:'Booked',
+    btnNo:'Not Booked',
+    lblAmt:'Booking Value - Optional',
+    phAmt:'e.g. 25000',
+    lblPrf:'Profit - Optional',
+    phPrf:'e.g. 3000',
+    cmDefault:'Your 10% profit share is added to your balance',
+    cmPrefix:'Your share (10%): ',
+    cmSuffix:' added to balance',
+    lblReason:'Reason Not Booked',
+    lblFdate:'Follow-up Date (Optional)',
+    lblNote:'Notes (Optional)',
+    phNote:'Dates, hotel tier, travelers count, or follow-up details',
+    saveBtn:'Save Call',
+    dashKicker:'Analytics',
+    dashTitle:'Your booking numbers at a glance',
+    dashSub:'See what books and where leads drop off',
+    rangeAll:'All Time',
+    rangeToday:'Today',
+    rangeWeek:'Last 7 Days',
+    rangeMonth:'Last 30 Days',
+    logKicker:'Log & Clients',
+    logTitle:'All your client calls in one place',
+    logSub:'Search, edit, and back up your records',
+    bkCardTitle:'Backup & CSV Export',
+    bkJsonBtn:'Download Backup (JSON)',
+    csvBtn:'Export Excel / CSV',
+    bkRestore:'📂 Restore Backup from File',
+    fsAll:'All Statuses',
+    fsOk:'Booked',
+    fsNo:'Not Booked',
+    fqPh:'Search by name or phone',
+    aiKicker:'Goals & Follow-ups',
+    aiTitle:'Follow-ups, targets & monthly progress',
+    aiSub:'Due callbacks, client star ratings, and month comparison',
+    goalsCardTitle:'Your Goals',
+    lblGoalM:'Monthly Goal (Your Share)',
+    lblGoalW:'Weekly Goal (Your Share)',
+    lblGoalB:'Monthly Confirmed Bookings Target',
+    fuCardTitle:"Today's Follow-ups",
+    vipCardTitle:'Top Rated Clients',
+    mcCardTitle:'Monthly Comparison',
+    howKicker:'How It Works',
+    howTitle:'How do you track travel bookings with SANAD?',
+    howSub:'Three simple steps',
+    st1H:'Log the Call',
+    st1P:'Client name, phone number, travel service, and outcome.',
+    st2H:'Follow Up',
+    st2P:'Dedicated client view for bookings and follow-up dates.',
+    st3H:'Track & Export',
+    st3P:'Profit, 10% commission share, and easy data export.',
+    fSub:'Travel, Tourism & Umrah Call Follow-up System',
+    ftAdd:'New Call',
+    ftDash:'Dashboard',
+    ftLog:'Call Log',
+    noCallsDash:'No calls in this period yet. Log your first call to see analytics.',
+    noResults:'No matching records',
+    noFollowups:'No due follow-ups right now',
+    noClients:'No clients yet',
+    noMonths:'No monthly data yet',
+    bookedTxt:'Booked',
+    notBookedTxt:'Not Booked',
+    profitLine:'Profit {p} - My share {s}',
+    callsWord:'calls',
+    successWord:'booking',
+    scheduledBadge:'Scheduled',
+    daysAgo:'{d}d ago',
+    whatsappBtn:'WhatsApp',
+    doneBtn:'Done',
+    confirmTitle:'Confirm',
+    confirmDeleteOrder:'Delete this booking?',
+    yesDelete:'Yes, Delete',
+    cancelBtn:'Cancel',
+    saveBtnShort:'Save',
+    closeBtn:'Close',
+    editOrderTitle:'Edit Booking',
+    newOrderTitle:'New Booking'
+  }
+};
+
+const COL=['#13407f','#0f8b8d','#c8a24a','#d23a4e','#14915a','#7c5cd6','#d98e1f','#64748b'];
+const RATE=.1;
+
+function getAccountScopeKey(u){
+  if(u&&u.uid)return 'acc_'+String(u.uid).replace(/[^a-zA-Z0-9_-]/g,'_');
+  if(u&&u.email)return 'mail_'+String(u.email).toLowerCase().trim().replace(/[^a-zA-Z0-9_-]/g,'_');
+  return 'guest_local';
+}
+
+function loadScopedState(u){
+  const scope=getAccountScopeKey(u);
+  const kCalls=KEY_PREFIX+scope;
+  const kCfg=CK_PREFIX+scope;
+  let nextCalls=[];
+  let nextCfg={fu:{},lang:'ar',domain:'tourism'};
+  try{
+    const rawC=localStorage.getItem(kCalls);
+    if(rawC!==null){
+      const parsedC=JSON.parse(rawC);
+      if(Array.isArray(parsedC))nextCalls=parsedC;
+    }else if((!u||u.guest)&&localStorage.getItem(LEGACY_KEY)){
+      const parsedLeg=JSON.parse(localStorage.getItem(LEGACY_KEY)||'[]');
+      if(Array.isArray(parsedLeg))nextCalls=parsedLeg;
+    }
+  }catch(e){nextCalls=[]}
+  try{
+    const rawCfg=localStorage.getItem(kCfg);
+    if(rawCfg!==null){
+      nextCfg=Object.assign({fu:{},lang:'ar',domain:'tourism'},JSON.parse(rawCfg)||{});
+    }else if((!u||u.guest)&&localStorage.getItem(LEGACY_CK)){
+      nextCfg=Object.assign({fu:{},lang:'ar',domain:'tourism'},JSON.parse(localStorage.getItem(LEGACY_CK)||'{}')||{});
+    }
+  }catch(e){nextCfg={fu:{},lang:'ar',domain:'tourism'}}
+  nextCfg.fu=nextCfg.fu||{};
+  nextCfg.lang=(nextCfg.lang==='en')?'en':'ar';
+  nextCfg.domain='tourism';
+  return{calls:nextCalls,cfg:nextCfg};
+}
+
+let calls=[],cfg={fu:{},lang:'ar',domain:'tourism'},googleUser=null;
+try{googleUser=JSON.parse(localStorage.getItem(GK)||'null')}catch(e){}
+{
+  const initial=loadScopedState(googleUser);
+  calls=initial.calls;
+  cfg=initial.cfg;
+}
+
+const $=id=>document.getElementById(id);
+const T=()=>I18N[cfg.lang]||I18N.ar;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString(cfg.lang==='en'?'en-US':'ar-EG');
+const ic=(n,s)=>`<svg class="i"${s?` style="${s}"`:''}><use href="#${n}"/></svg>`;
+const YM=d=>{const x=new Date(d);return isNaN(x.getTime())?'1970-01':x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')};
+const MN=d=>{const x=new Date(d);if(isNaN(x.getTime()))return '';return x.toLocaleDateString(cfg.lang==='en'?'en-US':'ar-EG',{month:'long',year:'numeric'})};
+const nz=p=>String(p||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(-10);
+const share=c=>c.status==='ok'?Math.round((Number(c.profit)||0)*RATE*100)/100:0;
+const sumS=a=>a.reduce((s,c)=>s+share(c),0);
+
+function getServices(){return TOURISM_DOMAIN.services[cfg.lang]||TOURISM_DOMAIN.services.ar}
+function getReasonsMap(){return TOURISM_DOMAIN.reasons[cfg.lang]||TOURISM_DOMAIN.reasons.ar}
+
+function persist(){
+  const scope=getAccountScopeKey(googleUser);
+  try{
+    localStorage.setItem(KEY_PREFIX+scope,JSON.stringify(calls));
+    return true;
+  }catch(e){return false}
+}
+function pcfg(){
+  cfg.domain='tourism';
+  const scope=getAccountScopeKey(googleUser);
+  try{
+    localStorage.setItem(CK_PREFIX+scope,JSON.stringify(cfg));
+  }catch(e){}
+}
+
+function setSyncBadge(state,customText){
+  const el=$('syncStatus');
+  if(!el)return;
+  const isEn=cfg.lang==='en';
+  el.classList.remove('ok','warn');
+  if(state==='cloud_ok'){
+    el.classList.add('ok');
+    el.textContent=customText||(isEn?'☁️ Synced':'☁️ متزامن سحابياً');
+  }else if(state==='syncing'){
+    el.classList.add('warn');
+    el.textContent=customText||(isEn?'⏳ Syncing...':'⏳ جارٍ المزامنة...');
+  }else if(state==='cloud_only_local'){
+    el.classList.add('warn');
+    el.textContent=customText||(isEn?'💾 Account Local':'💾 محفوظ لحسابك محلياً');
+  }else{
+    el.textContent=customText||(isEn?'💾 Local':'💾 محلي');
+  }
+}
+
+function switchAccountState(u){
+  const loaded=loadScopedState(u);
+  calls=loaded.calls;
+  cfg=loaded.cfg;
+  setStatus(null);
+  ['name','tel','amt','prf','note','fdate'].forEach(id=>{if($(id))$(id).value=''});
+  applyLanguage();
+  setSyncBadge(u&&!u.guest?'cloud_only_local':'local');
+}
+
+function populateDomainOptions(){
+  const prevSvc=$('svc').value;
+  const prevReason=$('reason').value;
+  const svcs=getServices();
+  $('svc').innerHTML=svcs.map(s=>`<option${s===prevSvc?' selected':''}>${esc(s)}</option>`).join('');
+  const rKeys=Object.keys(getReasonsMap());
+  $('reason').innerHTML=rKeys.map(s=>`<option${s===prevReason?' selected':''}>${esc(s)}</option>`).join('');
+}
+
+function applyLanguage(){
+  const t=T();
+  const isEn=cfg.lang==='en';
+  document.documentElement.lang=isEn?'en':'ar';
+  document.documentElement.dir=isEn?'ltr':'rtl';
+  if($('langBtn'))$('langBtn').textContent=t.langBtn;
+  if($('lkLangBtn'))$('lkLangBtn').textContent=t.langBtn;
+
+  if(!cfg.name){
+    $('co').value=t.brandDefault;
+  }
+  const displayName=cfg.name||t.brandDefault;
+  $('co').value=displayName;
+  $('hTitle').textContent=displayName;
+  $('fco').textContent=displayName;
+
+  if(!googleUser){
+    $('hi').textContent=t.hiDefault;
+  }else if(googleUser.guest){
+    $('hi').textContent=t.guestBtn;
+  }else{
+    $('hi').textContent=(isEn?'Google Account: ':'حساب جوجل: ')+(googleUser.email||googleUser.name);
+  }
+
+  $('lkN').textContent=t.lkTitle;
+  $('lkT').textContent=t.lkSub;
+  if($('googleBtnTxt'))$('googleBtnTxt').textContent=t.googleBtn;
+  if($('quickGoogleLbl'))$('quickGoogleLbl').textContent=isEn?'Direct Google sign-in (isolated workspace per email):':'دخول مباشر بإيميل جوجل (حساب منفصل لكل إيميل):';
+  if($('quickGName'))$('quickGName').placeholder=isEn?'Name (optional)':'الاسم (اختياري)';
+  if($('quickGSubmit'))$('quickGSubmit').textContent=isEn?'Instant Google Sign-In':'دخول فوري بحساب جوجل';
+  if($('authDivTxt'))$('authDivTxt').textContent=t.authDiv;
+  $('guestEnterBtn').textContent=t.guestBtn;
+  $('signOutBtn').textContent=t.signOut;
+
+  $('heroHeading').innerHTML=t.heroHeading;
+  $('heroSub').textContent=t.heroSub;
+  $('ctaAdd').textContent=t.ctaAdd;
+  $('ctaDash').textContent=t.ctaDash;
+
+  $('st1').textContent=t.st1;
+  $('st2').textContent=t.st2;
+  $('st3').textContent=t.st3;
+  $('st4').textContent=t.st4;
+
+  $('tabAdd').textContent=t.tabAdd;
+  $('tabDash').textContent=t.tabDash;
+  $('tabLog').textContent=t.tabLog;
+  $('tabAi').textContent=t.tabAi;
+
+  $('addKicker').textContent=t.addKicker;
+  $('addTitle').textContent=t.addTitle;
+  $('addSub').textContent=t.addSub;
+  $('formCardTitle').textContent=t.formCardTitle;
+  $('lblClient').textContent=t.lblClient;
+  $('name').placeholder=t.phClient;
+  $('lblPhone').textContent=t.lblPhone;
+  $('tel').placeholder=t.phPhone;
+  $('lblSvc').textContent=t.lblSvc;
+  $('lblOutcome').textContent=t.lblOutcome;
+  $('btnOkTxt').textContent=t.btnOk;
+  $('btnNoTxt').textContent=t.btnNo;
+  $('lblAmt').textContent=t.lblAmt;
+  $('amt').placeholder=t.phAmt;
+  $('lblPrf').textContent=t.lblPrf;
+  $('prf').placeholder=t.phPrf;
+  if(!$('prf').value){
+    $('cm').textContent=t.cmDefault;
+  }else{
+    $('prf').dispatchEvent(new Event('input'));
+  }
+  $('lblReason').textContent=t.lblReason;
+  $('lblFdate').textContent=t.lblFdate;
+  $('lblNote').textContent=t.lblNote;
+  $('note').placeholder=t.phNote;
+  $('save').textContent=t.saveBtn;
+
+  $('dashKicker').textContent=t.dashKicker;
+  $('dashTitle').textContent=t.dashTitle;
+  $('dashSub').textContent=t.dashSub;
+  $('range').options[0].textContent=t.rangeAll;
+  $('range').options[1].textContent=t.rangeToday;
+  $('range').options[2].textContent=t.rangeWeek;
+  $('range').options[3].textContent=t.rangeMonth;
+
+  $('logKicker').textContent=t.logKicker;
+  $('logTitle').textContent=t.logTitle;
+  $('logSub').textContent=t.logSub;
+  $('bkCardTitle').textContent=t.bkCardTitle;
+  $('bkU').textContent=t.bkJsonBtn;
+  $('csvU').textContent=t.csvBtn;
+  $('bkRLabel').childNodes[0].nodeValue=t.bkRestore+' ';
+  $('fs').options[0].textContent=t.fsAll;
+  $('fs').options[1].textContent=t.fsOk;
+  $('fs').options[2].textContent=t.fsNo;
+  $('fq').placeholder=t.fqPh;
+
+  $('aiKicker').textContent=t.aiKicker;
+  $('aiTitle').textContent=t.aiTitle;
+  $('aiSub').textContent=t.aiSub;
+  $('goalsCardTitle').textContent=t.goalsCardTitle;
+  $('lblGoalM').textContent=t.lblGoalM;
+  $('lblGoalW').textContent=t.lblGoalW;
+  $('lblGoalB').textContent=t.lblGoalB;
+  $('fuCardTitle').textContent=t.fuCardTitle;
+  $('vipCardTitle').textContent=t.vipCardTitle;
+  $('mcCardTitle').textContent=t.mcCardTitle;
+
+  $('howKicker').textContent=t.howKicker;
+  $('howTitle').textContent=t.howTitle;
+  $('howSub').textContent=t.howSub;
+  $('stStep1H').textContent=t.st1H;
+  $('stStep1P').textContent=t.st1P;
+  $('stStep2H').textContent=t.st2H;
+  $('stStep2P').textContent=t.st2P;
+  $('stStep3H').textContent=t.st3H;
+  $('stStep3P').textContent=t.st3P;
+
+  $('fSub').textContent=t.fSub;
+  $('ftAdd').textContent=t.ftAdd;
+  $('ftDash').textContent=t.ftDash;
+  $('ftLog').textContent=t.ftLog;
+
+  setTheme(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),false);
+  populateDomainOptions();
+  updBal();
+  if(!$('dash').classList.contains('hide'))renderDash();
+  if(!$('log').classList.contains('hide'))renderLog();
+  if(!$('ai').classList.contains('hide'))renderAI();
+}
+
+function toggleLanguage(){
+  cfg.lang=(cfg.lang==='ar')?'en':'ar';
+  cfg.domain='tourism';
+  pcfg();
+  applyLanguage();
+  if(window.__sanadSaveCloud)window.__sanadSaveCloud();
+}
+if($('langBtn'))$('langBtn').onclick=toggleLanguage;
+if($('lkLangBtn'))$('lkLangBtn').onclick=toggleLanguage;
+
+if($('domainSel'))$('domainSel').onchange=e=>{
+  cfg.domain=DOMAINS[e.target.value]?e.target.value:'general';
+  pcfg();
+  populateDomainOptions();
+  if(window.__sanadSaveCloud)window.__sanadSaveCloud();
+};
+
+function makeAvatarDataUri(letter,bg='#0f8b8d'){
+  const ch=esc((letter||'S').trim().charAt(0).toUpperCase()||'S');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="${bg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Cairo,sans-serif" font-size="28" font-weight="800">${ch}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+
+function applyUserUI(u){
+  const t=T(),isEn=cfg.lang==='en';
+  const badge=$('userBadge');
+  if(u&&(u.email||u.name)){
+    badge.classList.remove('hide');
+    $('userName').textContent=u.name||(isEn?'Google User':'حساب جوجل');
+    $('userEmail').textContent=u.email||'';
+    const av=$('userAvatar');
+    av.src=u.avatar||makeAvatarDataUri(u.name||u.email);
+    av.onerror=()=>{av.src=makeAvatarDataUri(u.name||u.email)};
+    $('hi').textContent=(isEn?'Google Account: ':'حساب جوجل: ')+(u.email||u.name);
+    document.body.classList.remove('locked');
+  }else if(u&&u.guest){
+    badge.classList.add('hide');
+    $('hi').textContent=t.guestBtn;
+    document.body.classList.remove('locked');
+  }else{
+    badge.classList.add('hide');
+    $('hi').textContent=t.hiDefault;
+    document.body.classList.add('locked');
+  }
+}
+
+function completeGoogleSignIn(profile){
+  const cleanEmail=(profile.email||'').trim().toLowerCase();
+  const derivedUid=profile.uid||(cleanEmail?'g_'+btoa(unescape(encodeURIComponent(cleanEmail))).replace(/[^a-zA-Z0-9]/g,'').slice(0,24):'google_user');
+  const nextUser={
+    uid:derivedUid,
+    name:profile.name||(cfg.lang==='en'?'Google User':'مستخدم جوجل'),
+    email:cleanEmail,
+    avatar:profile.avatar||'',
+    provider:'google'
+  };
+  const prevKey=getAccountScopeKey(googleUser);
+  const nextKey=getAccountScopeKey(nextUser);
+  googleUser=nextUser;
+  try{localStorage.setItem(GK,JSON.stringify(googleUser))}catch(e){}
+  if(prevKey!==nextKey){
+    switchAccountState(googleUser);
+  }else{
+    applyUserUI(googleUser);
+  }
+  document.body.classList.remove('locked');
+  if($('lkM'))$('lkM').textContent='';
+  if(window.__sanadSyncGoogleUser)window.__sanadSyncGoogleUser(googleUser);
+}
+
+function submitQuickGoogleAccount(rawName, rawEmail){
+  const isEn=cfg.lang==='en';
+  const m=$('lkM');
+  const em=(rawEmail||'').trim().toLowerCase();
+  const nm=(rawName||'').trim();
+  if(!em||!em.includes('@')||!em.includes('.')){
+    m.style.color='var(--no)';
+    m.textContent=isEn?'Please enter a valid Google email (e.g. user@gmail.com)':'برجاء كتابة إيميل جوجل صحيح (مثال: name@gmail.com)';
+    if($('quickGMail'))$('quickGMail').focus();
+    return;
+  }
+  const finalName=nm||em.split('@')[0];
+  completeGoogleSignIn({
+    name:finalName,
+    email:em,
+    avatar:makeAvatarDataUri(finalName,'#13407f')
+  });
+}
+
+if($('quickGSubmit')){
+  $('quickGSubmit').onclick=()=>submitQuickGoogleAccount($('quickGName')?.value,$('quickGMail')?.value);
+}
+if($('quickGMail')){
+  $('quickGMail').onkeydown=e=>{if(e.key==='Enter')submitQuickGoogleAccount($('quickGName')?.value,$('quickGMail')?.value)};
+}
+
+$('googleSignInBtn').onclick=async()=>{
+  const isEn=cfg.lang==='en';
+  const m=$('lkM');
+  const typedMail=$('quickGMail')?.value.trim();
+  const typedName=$('quickGName')?.value.trim();
+  if(typedMail){
+    submitQuickGoogleAccount(typedName,typedMail);
+    return;
+  }
+  m.style.color='var(--mut)';
+  m.textContent=isEn?'Checking Google sign-in...':'جارٍ التحقق من تسجيل الدخول بحساب جوجل...';
+  if(window.__sanadFirebaseGoogleLogin){
+    try{
+      await Promise.race([
+        window.__sanadFirebaseGoogleLogin(),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),3500))
+      ]);
+      return;
+    }catch(err){
+      m.style.color='var(--warn)';
+      m.textContent=isEn?'Type your Gmail above for instant sign-in, or use the dialog below.':'اكتب إيميل جوجل في الخانة بالأعلى للدخول الفوري، أو أكمل من النافذة التالية.';
+      openManualGoogleModal();
+      return;
+    }
+  }
+  openManualGoogleModal();
+};
+
+function openManualGoogleModal(){
+  const isEn=cfg.lang==='en';
+  modal(`<h3>${isEn?'Sign in with Google':'تسجيل الدخول بحساب جوجل (Google)'}</h3><p style="color:var(--mut);font-size:.9rem;margin-top:0">${isEn?'Enter your name and Gmail address to open your separate account workspace.':'أدخل الاسم والبريد الإلكتروني الخاص بحساب جوجل لفتح مساحة حسابك المستقلة.'}</p><label>${isEn?'Full Name':'الاسم الكامل'}</label><input id="gName" placeholder="${isEn?'e.g. Mohamed Hassan':'مثال: محمد حسن'}" value="${esc(googleUser?.email?googleUser.name:'')}"><label>${isEn?'Google Email (Gmail)':'إيميل جوجل (Gmail)'}</label><input id="gMail" type="email" dir="ltr" placeholder="name@gmail.com" value="${esc(googleUser?.email||'')}"><div class="toast" id="gErr" style="color:var(--no)"></div><button class="go" id="gConfirm" type="button">${isEn?'Confirm Google Sign-In':'تأكيد الدخول بحساب جوجل'}</button>`);
+  $('gConfirm').onclick=()=>{
+    const nm=$('gName').value.trim();
+    const em=$('gMail').value.trim();
+    if(!em||!em.includes('@')){$('gErr').textContent=isEn?'Please enter a valid email address':'برجاء إدخال إيميل صحيح';return}
+    completeGoogleSignIn({name:nm||em.split('@')[0],email:em,avatar:makeAvatarDataUri(nm||em,'#13407f')});
+    closeM(false);
+  };
+  if($('gMail'))$('gMail').onkeydown=e=>{if(e.key==='Enter')$('gConfirm').click()};
+}
+
+$('googleSignInBtn').onclick=async()=>{
+  const isEn=cfg.lang==='en';
+  const m=$('lkM');
+  m.style.color='var(--mut)';
+  m.textContent=isEn?'Opening Google Sign-In...':'جارٍ فتح تسجيل الدخول بحساب جوجل...';
+  if(window.__sanadFirebaseGoogleLogin){
+    try{
+      await window.__sanadFirebaseGoogleLogin();
+      return;
+    }catch(err){
+      if(err&&(err.code==='auth/popup-blocked'||err.code==='auth/operation-not-supported-in-this-environment')){
+        m.style.color='var(--warn)';
+        m.textContent=isEn?'Popup blocked; enter your Google account details below.':'تعذر فتح نافذة جوجل المنبثقة، يمكنك إدخال بيانات حساب جوجل أدناه.';
+        openManualGoogleModal();
+        return;
+      }
+      if(err&&err.code!=='auth/popup-closed-by-user'){
+        openManualGoogleModal();
+        return;
+      }
+      m.style.color='var(--no)';
+      m.textContent=isEn?'Google Sign-In window was closed.':'تم إغلاق نافذة تسجيل الدخول بحساب جوجل.';
+      return;
+    }
+  }
+  openManualGoogleModal();
+};
+
+function openManualGoogleModal(){
+  const isEn=cfg.lang==='en';
+  modal(`<h3>${isEn?'Sign in with Google':'تسجيل الدخول بحساب جوجل (Google)'}</h3><p style="color:var(--mut);font-size:.9rem;margin-top:0">${isEn?'Enter your name and Gmail address to link your calls and follow-ups.':'أدخل الاسم والبريد الإلكتروني الخاص بحساب جوجل لربط سجلاتك ومتابعاتك به.'}</p><label>${isEn?'Full Name':'الاسم الكامل'}</label><input id="gName" placeholder="${isEn?'e.g. Mohamed Hassan':'مثال: محمد حسن'}" value="${esc(googleUser?.name||'')}"><label>${isEn?'Google Email (Gmail)':'إيميل جوجل (Gmail)'}</label><input id="gMail" type="email" dir="ltr" placeholder="name@gmail.com" value="${esc(googleUser?.email||'')}"><div class="toast" id="gErr" style="color:var(--no)"></div><button class="go" id="gConfirm" type="button">${isEn?'Confirm Google Sign-In':'تأكيد الدخول بحساب جوجل'}</button>`);
+  $('gConfirm').onclick=()=>{
+    const nm=$('gName').value.trim();
+    const em=$('gMail').value.trim();
+    if(!em||!em.includes('@')){$('gErr').textContent=isEn?'Please enter a valid email address':'برجاء إدخال إيميل صحيح';return}
+    completeGoogleSignIn({name:nm||em.split('@')[0],email:em,avatar:makeAvatarDataUri(nm||em,'#13407f')});
+    closeM(false);
+  };
+}
+
+$('guestEnterBtn').onclick=()=>{
+  const nextUser={guest:true,name:cfg.lang==='en'?'Local User':'مستخدم محلي'};
+  googleUser=nextUser;
+  try{localStorage.setItem(GK,JSON.stringify(googleUser))}catch(e){}
+  switchAccountState(googleUser);
+  applyUserUI(googleUser);
+};
+
+$('signOutBtn').onclick=async()=>{
+  if(window.__sanadFirebaseSignOut){
+    try{await window.__sanadFirebaseSignOut()}catch(e){}
+  }
+  googleUser=null;
+  try{localStorage.removeItem(GK)}catch(e){}
+  calls=[];
+  cfg={fu:{},lang:cfg.lang||'ar',domain:cfg.domain||'general'};
+  if($('lkM'))$('lkM').textContent='';
+  applyLanguage();
+  applyUserUI(null);
+};
+
+let status=null;
+function setStatus(s){
+  status=s;
+  ['bOk','bNo'].forEach(i=>$(i).style.borderColor='');
+  $('bOk').classList.toggle('on',s==='ok');
+  $('bNo').classList.toggle('on',s==='no');
+  $('okBox').classList.toggle('hide',s!=='ok');
+  $('noBox').classList.toggle('hide',s!=='no');
+}
+$('bOk').onclick=()=>setStatus('ok');
+$('bNo').onclick=()=>setStatus('no');
+
+$('prf').oninput=()=>{
+  const t=T();
+  const val=fmt(share({status:'ok',profit:Number($('prf').value||0)}));
+  $('cm').innerHTML=esc(t.cmPrefix)+'<b>'+val+' '+esc(t.currency)+'</b>'+esc(t.cmSuffix);
+};
+
+function applyCfg(){
+  const name=cfg.name||T().brandDefault;
+  $('co').value=name;
+  $('hTitle').textContent=name;
+  $('fco').textContent=name;
+}
+$('co').oninput=e=>{cfg.name=e.target.value;applyCfg();pcfg();if(window.__sanadSaveCloud)window.__sanadSaveCloud()};
+
+function updBal(){
+  const t=T();
+  const m=YM(Date.now());
+  const b=sumS(calls.filter(c=>YM(c.ts)===m));
+  const k=calls.filter(c=>c.status==='ok').length;
+  $('bal').textContent=t.balPrefix+fmt(Math.round(b))+' '+t.currency;
+  $('s1').textContent=fmt(calls.length);
+  $('s2').textContent=fmt(k);
+  $('s3').textContent=fmt(calls.length?Math.round(k*100/calls.length):0)+'%';
+  $('s4').textContent=fmt(Math.round(b));
+}
+
+function modal(h){
+  closeM(false);
+  const o=document.createElement('div');
+  o.className='ov';o.id='ov';
+  o.innerHTML='<div class="bx">'+h+'</div>';
+  o.onclick=e=>{if(e.target===o)closeM(true)};
+  document.body.appendChild(o);
+}
+function closeM(refresh=true){
+  const o=$('ov');
+  if(o)o.remove();
+  if(refresh&&!$('log').classList.contains('hide'))renderLog();
+}
+function ask(tMsg,y,n){
+  const t=T();
+  modal(`<h3>${esc(t.confirmTitle)}</h3><p>${tMsg}</p><div class="grid2"><button class="go" id="y" type="button" style="background:var(--no);margin:0">${esc(t.yesDelete)}</button><button class="ibtn" id="n" type="button" style="justify-content:center">${esc(t.cancelBtn)}</button></div>`);
+  $('y').onclick=y;$('n').onclick=n||(()=>closeM(true));
+}
+
+function rate(k){
+  const isEn=cfg.lang==='en';
+  const L=calls.filter(c=>nz(c.phone)===k).sort((a,b)=>new Date(b.ts)-new Date(a.ts));
+  if(!L.length)return{n:0,w:''};
+  const ok=L.filter(c=>c.status==='ok'),l=L[0],d=(Date.now()-new Date(l.ts))/864e5,w=[];
+  let n;
+  if(ok.length){
+    n=3;w.push(isEn?'Past deal':'حجز سابق');
+    if(ok.length>1){n++;w.push(isEn?'Repeat client':'عميل متكرر')}
+    if((Date.now()-new Date(ok[0].ts))/864e5<=90){n++;w.push(isEn?'Recent deal':'حجز حديث')}
+  }else{
+    n=2;w.push((isEn?'Reason: ':'السبب: ')+(l.reason||(isEn?'Other':'أخرى')));
+    if(d<=3){n++;w.push(isEn?'Recent contact':'تواصل حديث')}
+    if(d>30){n--;w.push(isEn?'Old contact':'تواصل قديم')}
+    if(L.length>=3){n--;w.push(isEn?'Multiple calls without close':'اتصالات كثيرة بدون إتمام')}
+  }
+  return{n:Math.max(1,Math.min(5,n)),w:w.join(isEn?', ':'، ')};
+}
+const stars=k=>{
+  const r=rate(k);
+  return r.n?`<span title="${esc(r.w)}" style="color:var(--gold);white-space:nowrap">${'★'.repeat(r.n)}<span style="opacity:.28">${'★'.repeat(5-r.n)}</span></span>`:'';
+};
+
+const rowH=(c,nm)=>{
+  const t=T();
+  const rMap=getReasonsMap();
+  const svcs=getServices();
+  const statusBadge=c.status==='ok'
+    ?`${t.bookedTxt}${c.amt?' - '+fmt(c.amt)+' '+t.currency:''}`
+    :`${t.notBookedTxt}: ${esc(c.reason||'')}`;
+  const profitLine=c.profit
+    ?`<small>${esc(t.profitLine.replace('{p}',fmt(c.profit)+' '+t.currency).replace('{s}',fmt(share(c))+' '+t.currency))}</small>`
+    :'';
+  return `<div class="row"><div>${nm?`<b class="cl" data-cu="${esc(nz(c.phone))}">${esc(c.name)}</b> ${stars(nz(c.phone))} ${c.phone?`<small dir="ltr" style="display:inline">${esc(c.phone)}</small>`:''}`:''}<small>${esc(c.svc)} - ${new Date(c.ts).toLocaleString(cfg.lang==='en'?'en-US':'ar-EG',{dateStyle:'medium',timeStyle:'short'})}</small><span class="pill" style="background:var(${c.status==='ok'?'--ok':'--no'})">${statusBadge}</span>${profitLine}${c.note?`<small>${esc(c.note)}</small>`:''}</div><div class="acts"><button type="button" data-ed="${c.id}" aria-label="Edit">${ic('edit')}</button><button class="del" type="button" data-del="${c.id}" aria-label="Delete">${ic('trash')}</button></div></div>`;
+};
+
+function ordForm(c,back,base){
+  const t=T();
+  const svcs=getServices();
+  const rKeys=Object.keys(getReasonsMap());
+  const e=!!c;
+  c=c||{svc:svcs[0],status:'ok',reason:rKeys[0],note:'',amt:0,profit:0};
+  let st=c.status;
+  modal(`<h3>${e?esc(t.editOrderTitle):esc(t.newOrderTitle)}</h3><label>${esc(t.lblSvc)}</label><select id="os">${svcs.map(s=>`<option${s===c.svc?' selected':''}>${esc(s)}</option>`).join('')}</select><div class="st" style="margin-top:12px"><button type="button" class="ok" id="oo">${esc(t.btnOk)}</button><button type="button" class="no" id="on">${esc(t.btnNo)}</button></div><div id="ob"><label>${esc(t.lblAmt)}</label><input id="oa" type="number" value="${c.amt||''}"><label>${esc(t.lblPrf)}</label><input id="op" type="number" value="${c.profit||''}"></div><div id="og"><label>${esc(t.lblReason)}</label><select id="or">${rKeys.map(s=>`<option${s===c.reason?' selected':''}>${esc(s)}</option>`).join('')}</select></div><label>${esc(t.lblNote)}</label><textarea id="on2">${esc(c.note)}</textarea><div class="grid2" style="margin-top:14px"><button class="go" id="osv" type="button" style="margin:0">${esc(t.saveBtnShort)}</button><button class="ibtn" id="oc" type="button" style="justify-content:center">${esc(t.cancelBtn)}</button></div>`);
+  const set=s=>{st=s;$('oo').classList.toggle('on',s==='ok');$('on').classList.toggle('on',s==='no');$('ob').classList.toggle('hide',s!=='ok');$('og').classList.toggle('hide',s!=='no')};
+  set(st);
+  $('oo').onclick=()=>set('ok');$('on').onclick=()=>set('no');$('oc').onclick=back;
+  $('osv').onclick=()=>{
+    const d={svc:$('os').value,status:st,amt:st==='ok'?Number($('oa').value||0):0,profit:st==='ok'?Number($('op').value||0):0,reason:st==='no'?$('or').value:'',note:$('on2').value.trim()};
+    if(e)Object.assign(c,d);
+    else calls.unshift(Object.assign({id:Date.now(),ts:new Date().toISOString(),name:base.name,phone:base.phone},d));
+    persist();updBal();if(window.__sanadSaveCloud)window.__sanadSaveCloud();back();
+  };
+}
+
+function act(e,back){
+  const t=e.target.closest('[data-ed],[data-del],[data-cu]');
+  if(!t)return;
+  if(t.dataset.cu){custPage(t.dataset.cu);return}
+  const c=calls.find(x=>String(x.id)===(t.dataset.ed||t.dataset.del));
+  if(!c)return;
+  if(t.dataset.ed)ordForm(c,back);
+  else ask(T().confirmDeleteOrder,()=>{calls=calls.filter(x=>x!==c);persist();updBal();if(window.__sanadSaveCloud)window.__sanadSaveCloud();back()},back);
+}
+
+function custPage(k){
+  const t=T(),isEn=cfg.lang==='en';
+  const L=calls.filter(c=>nz(c.phone)===k),c0=L[0];
+  if(!c0||!k){closeM(true);return}
+  const ok=L.filter(c=>c.status==='ok'),rev=ok.reduce((s,c)=>s+(c.amt||0),0),prf=ok.reduce((s,c)=>s+(c.profit||0),0);
+  modal(`<h3>${ic('user')}${esc(c0.name)} ${stars(k)}</h3><div class="grid2"><div><label>${esc(t.lblClient)}</label><input id="cn" value="${esc(c0.name)}"></div><div><label>${esc(t.lblPhone)}</label><input id="cp" dir="ltr" value="${esc(c0.phone)}"></div></div><button class="ibtn" id="cs" type="button" style="margin-top:10px">${isEn?'Save Client Info':'حفظ بيانات العميل'}</button><div class="toast" id="cm2"></div><div class="tip">${fmt(L.length)} ${isEn?'orders':'طلب'} - ${fmt(ok.length)} ${isEn?'closed':'ناجح'} - ${isEn?'Value':'قيمة'} ${fmt(rev)} - ${isEn?'Profit':'ربح'} ${fmt(prf)} ${esc(t.currency)}</div><label>${esc(t.lblFdate)}</label><input id="cfd" type="date" value="${esc(cfg.fu[k]||'')}" style="margin-bottom:10px"><button class="go" id="ca" type="button" style="margin:0 0 10px">+ ${isEn?'Add Order':'إضافة طلب جديد'}</button><div id="co2">${L.map(c=>rowH(c)).join('')}</div><button class="ibtn" id="cx" type="button" style="margin-top:10px">${esc(t.closeBtn)}</button>`);
+  $('cx').onclick=()=>closeM(true);
+  $('cfd').onchange=e=>{if(e.target.value)cfg.fu[k]=e.target.value;else delete cfg.fu[k];pcfg();if(window.__sanadSaveCloud)window.__sanadSaveCloud()};
+  $('ca').onclick=()=>ordForm(null,()=>custPage(k),{name:c0.name,phone:c0.phone});
+  $('co2').onclick=e=>act(e,()=>custPage(k));
+  $('cs').onclick=()=>{
+    const n=$('cn').value.trim()||(isEn?'Unnamed':'بدون اسم'),p=$('cp').value.trim(),m=$('cm2'),q=nz(p);
+    if(!q||(q!==k&&calls.some(x=>nz(x.phone)===q))){m.style.color='var(--no)';m.textContent=q?(isEn?'⚠ Number already used by another client':'⚠ هذا الرقم محفوظ لعميل آخر'):(isEn?'⚠ Phone is required':'⚠ الرقم مطلوب');return}
+    if(cfg.fu[k]){cfg.fu[q]=cfg.fu[k];if(q!==k)delete cfg.fu[k];pcfg()}
+    L.forEach(x=>{x.name=n;x.phone=p});
+    persist();updBal();if(window.__sanadSaveCloud)window.__sanadSaveCloud();custPage(q);
+  };
+}
+
+$('save').onclick=()=>{
+  const isEn=cfg.lang==='en';
+  const m=$('msg'),ph=$('tel').value.trim(),nm=$('name').value.trim();
+  m.style.color='var(--no)';
+  if(!nz(ph)){m.textContent=isEn?'⚠ Phone number is required to link client orders':'⚠ رقم التليفون مطلوب لربط العميل بطلباته';return}
+  const ex=calls.find(c=>nz(c.phone)===nz(ph));
+  if(ex){
+    m.innerHTML=(isEn?'⚠ Number saved under <b>':'⚠ الرقم محفوظ باسم <b>')+esc(ex.name)+'</b> - <a href="#" id="go" style="color:var(--pri)">'+(isEn?'Open client profile & add order':'افتح صفحة العميل وأضف طلباً')+'</a>';
+    $('go').onclick=e=>{e.preventDefault();custPage(nz(ph))};
+    return;
+  }
+  if(!status){
+    m.textContent=isEn?'⚠ Please select a call outcome first':'⚠ لم يتم الحفظ: اختر نتيجة المكالمة أولاً';
+    ['bOk','bNo'].forEach(i=>$(i).style.borderColor='var(--no)');
+    return;
+  }
+  calls.unshift({
+    id:Date.now(),
+    ts:new Date().toISOString(),
+    name:nm||(isEn?'Unnamed':'بدون اسم'),
+    phone:ph,
+    svc:$('svc').value,
+    status,
+    amt:status==='ok'?Number($('amt').value||0):0,
+    profit:status==='ok'?Number($('prf').value||0):0,
+    reason:status==='no'?$('reason').value:'',
+    note:$('note').value.trim()
+  });
+  if($('fdate').value){cfg.fu[nz(ph)]=$('fdate').value;pcfg()}
+  const ok=persist();
+  updBal();
+  if(window.__sanadSaveCloud)window.__sanadSaveCloud();
+  ['name','tel','amt','prf','note','fdate'].forEach(i=>$(i).value='');
+  $('cm').textContent=T().cmDefault;
+  setStatus(null);
+  m.style.color=ok?'var(--ok)':'var(--warn)';
+  m.textContent=ok?(isEn?'✓ Call saved - Total calls: '+fmt(calls.length):'✓ تم حفظ المكالمة - إجمالي المكالمات: '+fmt(calls.length)):(isEn?'⚠ Saved for this session only':'⚠ تم التسجيل لهذه الجلسة فقط');
+  setTimeout(()=>{m.textContent=''},3500);
+};
+
+function inRange(c){
+  const r=$('range').value;
+  if(r==='all')return true;
+  const d=new Date(c.ts),n=new Date();
+  if(r==='today')return d.toDateString()===n.toDateString();
+  return (n-d)/864e5<=(r==='week'?7:30);
+}
+const bars=(items,total,cf)=>items.map(([k,v],i)=>`<div class="bar"><div class="l"><span>${esc(k)}</span><span>${fmt(v)} (${Math.round(v/total*100)}%)</span></div><div class="t"><i style="width:${Math.round(v/total*100)}%;background:${cf(i)}"></i></div></div>`).join('');
+
+function tips(T,rate,reasons,svcs){
+  const isEn=cfg.lang==='en';
+  const rMap=getReasonsMap();
+  const t=[];
+  if(T<10)t.push(isEn?'<b>Keep logging:</b> More call records make recommendations and analytics sharper.':'<b>استمر في التسجيل:</b> كلما زاد عدد المكالمات المسجلة أصبحت المؤشرات والتوصيات أدق.');
+  reasons.slice(0,2).forEach(([r,n],i)=>t.push(`<b>${i?(isEn?'Second drop-off reason':'سبب ثانٍ'):(isEn?'Top drop-off reason':'أكبر سبب لفقد الفرصة')}: ${esc(r)}</b> (${fmt(n)} ${esc(I18N[cfg.lang].callsWord)})<br>${esc(rMap[r]||'')}`));
+  if(T>=5){
+    if(rate<25)t.push(isEn?'<b>Low win rate:</b> Qualify needs early and send a clear summary right after the call.':'<b>نسبة النجاح منخفضة:</b> حدّد احتياج العميل مبكراً وأرسل ملخص العرض بوضوح.');
+    else if(rate<50)t.push(isEn?'<b>Moderate win rate:</b> Timely follow-ups on undecided leads lift conversions significantly.':'<b>نسبة نجاح متوسطة:</b> المتابعة المنظمة لمن يحتاج وقتاً للتفكير ترفع التحويل بشكل ملحوظ.');
+    else t.push(isEn?'<b>Strong performance:</b> Keep your current playbook and follow-up discipline.':'<b>أداء جيد:</b> حافظ على أسلوبك الحالي وثبّت خطوات المتابعة.');
+  }
+  const w=svcs.filter(([,v])=>v.t>=3).sort((a,b)=>a[1].o/a[1].t-b[1].o/b[1].t)[0];
+  if(w&&w[1].o/w[1].t<.5)t.push(`<b>${isEn?'Lowest conversion category':'أقل فئة تحويلاً'}: ${esc(w[0])}</b> - ${isEn?'review offer details and follow-up timing.':'راجع تفاصيل العرض وتوقيت المتابعة.'}`);
+  return t.map(x=>`<div class="tip">${x}</div>`).join('');
+}
+
+function renderDash(){
+  const t=T(),isEn=cfg.lang==='en';
+  const L=calls.filter(inRange),Tlen=L.length,body=$('dashBody');
+  if(!Tlen){body.innerHTML=`<div class="card empty">${esc(t.noCallsDash)}</div>`;return}
+  const ok=L.filter(c=>c.status==='ok'),no=L.filter(c=>c.status==='no'),rate=Math.round(ok.length/Tlen*100),rev=ok.reduce((s,c)=>s+(c.amt||0),0);
+  const rc={};no.forEach(c=>{const key=c.reason||(isEn?'Other':'أخرى');rc[key]=(rc[key]||0)+1});
+  const reasons=Object.entries(rc).sort((a,b)=>b[1]-a[1]);
+  const sc={};L.forEach(c=>{sc[c.svc]=sc[c.svc]||{t:0,o:0};sc[c.svc].t++;if(c.status==='ok')sc[c.svc].o++});
+  const svcs=Object.entries(sc).sort((a,b)=>b[1].t-a[1].t);
+  const k=(i,bg,n,l)=>`<div class="kpi"><div class="ic" style="background:${bg}">${ic(i)}</div><div><b>${fmt(n)}</b><span>${l}</span></div></div>`;
+  let h=`<div class="kpis">${k('phone','var(--pri)',Tlen,t.st1)}${k('ok','var(--ok)',ok.length,t.st2)}${k('no','var(--no)',no.length,t.btnNo)}${k('target','var(--teal)',rate+'%',t.st3)}${rev?k('cash','var(--navy)',rev,(isEn?'Closed Value ':'قيمة الصفقات ')+'('+t.currency+')'):''}</div>`;
+  h+=`<div class="two"><div class="card"><h2>${ic('target')}${esc(t.st3)}</h2><div class="donut" style="background:conic-gradient(var(--ok) 0 ${rate}%,var(--no) ${rate}% 100%)"><i>${fmt(rate)}%</i></div><div class="leg"><span><em style="background:var(--ok)"></em>${esc(t.btnOk)}</span><span><em style="background:var(--no)"></em>${esc(t.btnNo)}</span></div></div>
+  <div class="card"><h2>${ic('no')}${isEn?'Drop-off Reasons':'أسباب عدم الإتمام'}</h2>${no.length?bars(reasons,no.length,i=>COL[i%COL.length]):`<div class="empty">${isEn?'All calls closed successfully':'كل المكالمات تحولت إلى إتمام ناجح'}</div>`}</div></div>`;
+  h+=`<div class="card"><h2>${ic('chart')}${isEn?'Performance by Request Type':'الأداء حسب نوع الطلب'}</h2>${svcs.map(([n,v])=>{const p=Math.round(v.o/v.t*100);return `<div class="bar"><div class="l"><span>${esc(n)}</span><span>${fmt(v.t)} ${esc(t.callsWord)} - ${esc(t.successWord)} ${fmt(p)}%</span></div><div class="t"><i style="width:${p}%;background:var(--teal)"></i></div></div>`}).join('')}</div>`;
+  h+=`<div class="card"><h2>${ic('bulb')}${isEn?'Actionable Recommendations':'توصيات لتحسين الأداء'}</h2>${tips(Tlen,rate,reasons,svcs)}</div>`;
+  body.innerHTML=h;
+}
+
+const byM=()=>{const g={};calls.forEach(c=>{(g[YM(c.ts)]=g[YM(c.ts)]||[]).push(c)});return g};
+function renderLog(){
+  const s=$('fs').value,q=$('fq').value.trim().toLowerCase();
+  const L=calls.filter(c=>(!s||c.status===s)&&(!q||(c.name+' '+c.phone).toLowerCase().includes(q)));
+  $('logBody').innerHTML=L.length?L.map(c=>rowH(c,1)).join(''):`<div class="empty">${esc(T().noResults)}</div>`;
+  $('logBody').onclick=e=>act(e,()=>closeM(true));
+}
+$('fs').onchange=renderLog;$('fq').oninput=renderLog;$('range').onchange=renderDash;
+
+const FU_DAYS={'سيفكر ويرد':[1,5],'Needs time to think':[1,5],'لم يرد / مشغول':[0,4],'No answer / busy':[0,4],'يقارن بشركات أخرى':[2,4],'يقارن بمنافسين':[2,4],'Comparing competitors':[2,4],'Comparing agencies':[2,4],'Comparing carriers':[2,4],'Comparing developers':[2,4],'السعر مرتفع':[2,3],'Price too high':[2,3],'الميزانية غير كافية':[3,2],'Budget constraints':[3,2],'لا توجد أماكن أو مواعيد مناسبة':[2,3],'الموعد غير مناسب':[2,3],'No availability / dates':[2,3],'No capacity / schedule':[2,3],'No availability / viewing slot':[2,3],'Timing not right':[2,3],'مشكلة في التأشيرة أو الأوراق':[1,4],'Visa or paperwork issue':[1,4],'Customs / documents issue':[1,4],'Documentation issue':[1,4],'عدم ثقة في الشركة':[3,2],'Trust concerns':[3,2],'استعلام فقط':[3,1],'Inquiry only':[3,1]};
+function fuList(){
+  const seen={},out=[];
+  calls.slice().sort((a,b)=>new Date(b.ts)-new Date(a.ts)).forEach(c=>{
+    const k=nz(c.phone);if(!k||seen[k])return;seen[k]=1;
+    const f=FU_DAYS[c.reason]||[1,2];if(c.status!=='no')return;
+    const d=Math.floor((Date.now()-new Date(c.ts))/864e5);
+    if(d<f[0]||d>21)return;
+    out.push({c,d,s:f[1]*10-d});
+  });
+  return out.sort((a,b)=>b.s-a.s).slice(0,8);
+}
+function fuAll(){
+  const td=new Date().toLocaleDateString('en-CA'),last={},out=[];
+  calls.forEach(c=>{const k=nz(c.phone);if(k&&!last[k])last[k]=c});
+  Object.entries(cfg.fu).forEach(([k,d])=>{
+    if(last[k]&&d<=td)out.push({c:last[k],d:Math.floor((Date.now()-new Date(last[k].ts))/864e5),due:d,k});
+  });
+  const dk=new Set(out.map(x=>x.k));
+  fuList().forEach(x=>{if(!dk.has(nz(x.c.phone)))out.push(Object.assign(x,{k:nz(x.c.phone)}))});
+  return out;
+}
+let FL=[];
+function copyText(txt){
+  const ta=document.createElement('textarea');
+  ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy')}catch(e){}
+  ta.remove();
+}
+function fuMsg(x){
+  const isEn=cfg.lang==='en',c=x.c;
+  const brand=cfg.name||(isEn?'SANAD':'سَند');
+  modal(`<h3>${isEn?'Follow-up message for ':'رسالة متابعة لـ '}${esc(c.name)}</h3><textarea id="fut" style="min-height:140px"></textarea><div class="grid2" style="margin-top:12px"><a class="go" id="fuw" target="_blank" rel="noopener" style="margin:0">${isEn?'Open WhatsApp':'فتح واتساب'}</a><button class="ibtn" id="fucp" type="button" style="justify-content:center">${isEn?'Copy Message':'نسخ الرسالة'}</button></div><button class="ibtn" id="fux" type="button" style="width:100%;justify-content:center;margin-top:8px">${esc(T().closeBtn)}</button>`);
+  const t=$('fut'),up=()=>{$('fuw').href='https://wa.me/20'+nz(c.phone)+'?text='+encodeURIComponent(t.value)};
+  t.value=isEn
+    ?`Hi ${c.name}, reaching out from ${brand} regarding ${c.svc}. Would love to share the best details and see when is a good time to connect.`
+    :`مرحباً ${c.name}، معك من ${brand} بخصوص ${c.svc}. أحببت أطمئن على موقفك وأشاركك أفضل التفاصيل المتاحة. متى يناسبك الحديث؟`;
+  up();
+  t.oninput=up;
+  $('fucp').onclick=()=>{copyText(t.value);$('fucp').textContent=isEn?'✓ Copied':'✓ تم النسخ'};
+  $('fux').onclick=()=>closeM(false);
+}
+function renderFu(){
+  const t=T();
+  FL=fuAll();
+  $('fu').innerHTML=FL.length?FL.map((x,i)=>`<div class="row" style="flex-wrap:wrap"><div><b class="cl" data-cu="${esc(x.k)}">${esc(x.c.name)}</b> ${stars(x.k)} <small dir="ltr" style="display:inline">${esc(x.c.phone)}</small><small>${esc(x.c.svc)} - ${esc(x.c.reason||t.bookedTxt)} - ${esc(t.daysAgo.replace('{d}',fmt(x.d)))}${x.due?` - <b style="color:var(--warn)">${esc(t.scheduledBadge)}</b>`:''}</small></div><div class="acts" style="gap:6px;align-items:center"><input type="date" data-fd="${i}" value="${esc(cfg.fu[x.k]||'')}" style="width:140px;padding:6px"><button class="ibtn" data-fu="${i}" type="button">${esc(t.whatsappBtn)}</button>${x.due?`<button class="ibtn" data-fdone="${i}" type="button">${esc(t.doneBtn)}</button>`:''}</div></div>`).join(''):`<div class="empty">${esc(t.noFollowups)}</div>`;
+}
+$('fu').onclick=e=>{
+  const b=e.target.closest('[data-fu],[data-fdone],[data-cu]');
+  if(!b)return;
+  if(b.dataset.cu)return custPage(b.dataset.cu);
+  if(b.dataset.fdone){delete cfg.fu[FL[b.dataset.fdone].k];pcfg();if(window.__sanadSaveCloud)window.__sanadSaveCloud();return renderFu()}
+  fuMsg(FL[b.dataset.fu]);
+};
+$('fu').onchange=e=>{
+  const i=e.target.dataset.fd;if(i==null)return;
+  const k=FL[i].k;
+  if(e.target.value)cfg.fu[k]=e.target.value;else delete cfg.fu[k];
+  pcfg();if(window.__sanadSaveCloud)window.__sanadSaveCloud();
+};
+
+function renderVip(){
+  const seen=new Set(),L=[];
+  calls.forEach(c=>{const k=nz(c.phone);if(k&&!seen.has(k)){seen.add(k);L.push({c,k,r:rate(k)})}});
+  L.sort((a,b)=>b.r.n-a.r.n);
+  $('vip').innerHTML=L.slice(0,6).map(x=>`<div class="row"><div><b class="cl" data-cu="${esc(x.k)}">${esc(x.c.name)}</b> ${stars(x.k)}<small>${esc(x.r.w)}</small></div></div>`).join('')||`<div class="empty">${esc(T().noClients)}</div>`;
+}
+$('vip').onclick=e=>{const t=e.target.closest('[data-cu]');if(t)custPage(t.dataset.cu)};
+
+function gap(){
+  const m=YM(Date.now()),M=calls.filter(c=>YM(c.ts)===m),ok=M.filter(c=>c.status==='ok');
+  const b=sumS(ok),g=Number(cfg.goal||0),n=new Date();
+  const left=new Date(n.getFullYear(),n.getMonth()+1,0).getDate()-n.getDate()+1;
+  const pb=ok.length?b/ok.length:0,cv=M.length?ok.length/M.length:0;
+  const need=Math.max(0,g-b),bk=pb?Math.ceil(need/pb):null,cl=bk&&cv?Math.ceil(bk/cv):null;
+  return{g,b,need,left,pb,cv,bk,cl,pd:cl?Math.ceil(cl/left):null};
+}
+function goalPlan(){
+  const t=T(),isEn=cfg.lang==='en',x=gap();
+  let box=$('goalPlanBox');
+  if(!box){box=document.createElement('div');box.id='goalPlanBox';box.className='tip';$('glo').appendChild(box)}
+  if(!x.g){box.innerHTML=isEn?'Set your monthly share goal to calculate the daily pace needed.':'حدد هدفك الشهري لأحسب لك المطلوب يومياً.';return}
+  if(!x.need){box.innerHTML=isEn?'<b>Monthly goal achieved!</b> Every additional closed deal is extra upside.':'<b>حققت هدفك الشهري!</b> كل صفقة إضافية مكسب فوق الهدف.';return}
+  if(x.cl){
+    box.innerHTML=isEn
+      ?`<b>To reach your goal:</b> ${fmt(x.bk)} more closed deals (avg share ${fmt(Math.round(x.pb))} ${esc(t.currency)}) ≈ ${fmt(x.cl)} calls at ${fmt(Math.round(x.cv*100))}% win rate, about <b>${fmt(x.pd)} calls/day</b> over ${fmt(x.left)} days.`
+      :`<b>المطلوب للوصول لهدفك:</b> ${fmt(x.bk)} صفقة إضافية (متوسط نصيبك للصفقة ${fmt(Math.round(x.pb))} ${esc(t.currency)}) ≈ ${fmt(x.cl)} مكالمة بنسبة نجاحك ${fmt(Math.round(x.cv*100))}%، أي حوالي <b>${fmt(x.pd)} مكالمة يومياً</b> خلال ${fmt(x.left)} يوم.`;
+  }else{
+    box.innerHTML=isEn?'Log closed deals with profit this month to estimate required call volume.':'سجّل صفقات بربح هذا الشهر ليحسب النظام المطلوب لهدفك.';
+  }
+}
+function renderGoals(){
+  const t=T(),isEn=cfg.lang==='en';
+  const n=new Date(),M=calls.filter(c=>YM(c.ts)===YM(n));
+  const ws=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+1)%7));
+  const W=calls.filter(c=>new Date(c.ts)>=ws);
+  const pm=YM(new Date(n.getFullYear(),n.getMonth()-1,15));
+  const P=calls.filter(c=>YM(c.ts)===pm&&new Date(c.ts).getDate()<=n.getDate());
+  const b=sumS(M),k=M.filter(c=>c.status==='ok').length;
+  const dm=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();
+  const pr=Math.round(b/n.getDate()*dm),df=Math.round(b-sumS(P));
+  const bar=(l,v,tg,u)=>{
+    const p=tg?Math.min(100,Math.round(v/tg*100)):0;
+    return `<div class="bar"><div class="l"><span>${l}: ${fmt(Math.round(v))} ${u}</span><span>${tg?fmt(p)+'% '+(isEn?'of ':'من ')+fmt(tg):(isEn?'Set target':'حدد هدفاً')}</span></div><div class="t"><i style="width:${p}%;background:var(--teal)"></i></div></div>`;
+  };
+  const projLine=isEn
+    ?`Projected month-end share at current pace: <b>${fmt(pr)} ${esc(t.currency)}</b>. vs same period last month: ${P.length?`your share is ${df>=0?'higher':'lower'} by <b>${fmt(Math.abs(df))} ${esc(t.currency)}</b>`:'no prior data'}`
+    :`المتوقع بنهاية الشهر بإيقاعك الحالي: <b>${fmt(pr)} ${esc(t.currency)}</b>. مقارنة بنفس الفترة من الشهر الماضي: ${P.length?`نصيبك ${df>=0?'أعلى':'أقل'} بـ <b>${fmt(Math.abs(df))} ${esc(t.currency)}</b>`:'لا توجد بيانات كافية'}`;
+  $('glo').innerHTML=bar(isEn?'Month':'الشهر',b,Number(cfg.goal||0),t.currency)+bar(isEn?'Week (from Sat)':'الأسبوع (من السبت)',sumS(W),Number(cfg.gw||0),t.currency)+bar(isEn?'Closed Deals':'الصفقات الناجحة',k,Number(cfg.gb||0),isEn?'deals':'صفقة')+`<div class="tip">${projLine}</div>`;
+  goalPlan();
+}
+[['gl','goal'],['gw','gw'],['gb','gb']].forEach(([i,f])=>$(i).oninput=()=>{cfg[f]=Number($(i).value||0);pcfg();renderGoals();if(window.__sanadSaveCloud)window.__sanadSaveCloud()});
+
+function renderMonths(){
+  const t=T(),isEn=cfg.lang==='en';
+  const g=byM(),ks=Object.keys(g).sort().slice(-6);
+  if(!ks.length){$('mc').innerHTML=`<div class="empty">${esc(t.noMonths)}</div>`;return}
+  const st=ks.map(k=>{const L=g[k],o=L.filter(c=>c.status==='ok');return{k,t:L.length,o:o.length,s:sumS(L)}});
+  const mx=Math.max(...st.map(x=>x.s),1);
+  let h=st.map(x=>`<div class="bar"><div class="l"><span>${esc(MN(x.k+'-15'))}</span><span>${isEn?'Share':'نصيب'} ${fmt(Math.round(x.s))} | ${fmt(x.o)}/${fmt(x.t)} (${fmt(x.t?Math.round(x.o*100/x.t):0)}%)</span></div><div class="t"><i style="width:${Math.round(x.s/mx*100)}%;background:var(--gold)"></i></div></div>`).join('');
+  const b=st.reduce((a,x)=>x.s>a.s?x:a,st[0]);
+  h+=`<div class="tip">${isEn?'Best month':'أفضل شهر'}: <b>${esc(MN(b.k+'-15'))}</b>`;
+  if(st.length>1){
+    const c=st[st.length-1],p=st[st.length-2],d=Math.round(c.s-p.s);
+    h+=isEn
+      ?` - vs previous month: ${d>=0?'up':'down'} <b>${fmt(Math.abs(d))} ${esc(t.currency)}</b>`
+      :` - مقارنة بالشهر السابق: نصيبك ${d>=0?'زاد':'نقص'} <b>${fmt(Math.abs(d))} ${esc(t.currency)}</b>`;
+  }
+  $('mc').innerHTML=h+'</div>';
+}
+
+function renderAI(){
+  $('gl').value=cfg.goal||'';$('gw').value=cfg.gw||'';$('gb').value=cfg.gb||'';
+  renderGoals();renderFu();renderVip();renderMonths();
+}
+
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['add','dash','log','ai'].forEach(t=>$(t).classList.toggle('hide',t!==b.dataset.t));
+  if(b.dataset.t==='dash')renderDash();
+  if(b.dataset.t==='log')renderLog();
+  if(b.dataset.t==='ai')renderAI();
+});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+  const btn=document.querySelector('.tabs [data-t='+b.dataset.go+']');
+  if(btn)btn.click();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* النسخة الاحتياطية وتصدير CSV */
+$('bkU').onclick=()=>{
+  const isEn=cfg.lang==='en',x=$('bkT');
+  try{
+    const blob=new Blob([JSON.stringify({v:2,user:googleUser,calls,cfg},null,2)],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='sanad-backup-'+new Date().toLocaleDateString('en-CA')+'.json';
+    a.click();
+    x.style.color='var(--ok)';x.textContent=isEn?'✓ Backup downloaded':'✓ تم تنزيل النسخة الاحتياطية';
+  }catch(e){x.style.color='var(--no)';x.textContent=isEn?'Backup failed':'تعذر تنزيل النسخة'}
+};
+$('csvU').onclick=()=>{
+  const isEn=cfg.lang==='en',x=$('bkT');
+  if(!calls.length){x.style.color='var(--no)';x.textContent=isEn?'No calls to export':'لا توجد مكالمات لتصديرها';return}
+  const head=isEn
+    ?['Date','Client','Phone','Service','Outcome','Value','Profit','My Share (10%)','Reason','Notes']
+    :['التاريخ','العميل','الرقم','الخدمة','النتيجة','القيمة','الربح','نصيبي 10%','السبب','ملاحظات'];
+  const rows=calls.map(c=>[
+    new Date(c.ts).toLocaleDateString(isEn?'en-US':'ar-EG'),c.name,c.phone,c.svc,
+    c.status==='ok'?(isEn?'Closed':'تم'):(isEn?'Not Closed':'لم يتم'),c.amt||0,c.profit||0,share(c),c.reason||'',c.note||''
+  ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+  const csv='\uFEFF'+[head.join(','),...rows].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='sanad-calls-'+new Date().toLocaleDateString('en-CA')+'.csv';
+  a.click();
+  x.style.color='var(--ok)';x.textContent=isEn?'✓ CSV exported':'✓ تم تصدير ملف CSV';
+};
+$('bkR').onchange=async e=>{
+  const isEn=cfg.lang==='en',f=e.target.files[0],x=$('bkT');if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());
+    if(!Array.isArray(j.calls))throw 0;
+    const have=new Set(calls.map(c=>String(c.id)));let n=0;
+    j.calls.forEach(c=>{if(c&&c.id&&c.ts&&!have.has(String(c.id))){calls.push(c);have.add(String(c.id));n++}});
+    if(j.cfg){
+      const mergedFu=Object.assign({},j.cfg.fu||{},cfg.fu||{});
+      cfg=Object.assign({},j.cfg,cfg,{fu:mergedFu});
+    }
+    calls.sort((a,b)=>new Date(b.ts)-new Date(a.ts));
+    persist();pcfg();applyLanguage();
+    if(window.__sanadSaveCloud)window.__sanadSaveCloud();
+    x.style.color='var(--ok)';x.textContent=isEn?`✓ Imported ${fmt(n)} calls`:'✓ تمت إضافة '+fmt(n)+' مكالمة';
+  }catch(er){x.style.color='var(--no)';x.textContent=isEn?'Invalid backup file':'الملف غير صالح'}
+  e.target.value='';
+};
+
+function setTheme(t,sv){
+  const th=T();
+  document.documentElement.dataset.theme=t;
+  $('thBtn').textContent=t==='dark'?th.themeLight:th.themeDark;
+  if(sv){cfg.theme=t;pcfg();if(window.__sanadSaveCloud)window.__sanadSaveCloud()}
+}
+$('thBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',1);
+
+applyLanguage();
+if(googleUser)applyUserUI(googleUser);
+</script>
+
+<!-- تكامل Firebase Google Sign-In ومزامنة بيانات المستخدم -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'sanad-default-app';
+let db = null, auth = null, currentCloudUser = null, saveTimer = null, isHydrating = false;
+
+function getEffectiveUid(explicitUid) {
+  if (explicitUid) return String(explicitUid);
+  if (currentCloudUser && currentCloudUser.uid) return String(currentCloudUser.uid);
+  if (googleUser && !googleUser.guest && googleUser.uid) return String(googleUser.uid);
+  return null;
+}
+
+try {
+  if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+    const firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+    const app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      await signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user && !user.isAnonymous) {
+        currentCloudUser = user;
+        const profile = {
+          uid: user.uid,
+          name: user.displayName || 'مستخدم جوجل',
+          email: (user.email || '').toLowerCase(),
+          avatar: user.photoURL || '',
+          provider: 'google'
+        };
+        const prevKey = typeof getAccountScopeKey === 'function' ? getAccountScopeKey(googleUser) : '';
+        const nextKey = typeof getAccountScopeKey === 'function' ? getAccountScopeKey(profile) : '';
+        googleUser = profile;
+        try { localStorage.setItem('sanad_google_user_v1', JSON.stringify(profile)); } catch (e) {}
+        if (prevKey !== nextKey && typeof switchAccountState === 'function') {
+          switchAccountState(profile);
+        } else if (typeof applyUserUI === 'function') {
+          applyUserUI(profile);
+        }
+        await loadUserDataFromCloud(user.uid);
+      } else {
+        currentCloudUser = null;
+      }
+    });
+
+    window.__sanadFirebaseGoogleLogin = async () => {
+      const provider = new GoogleAuthProvider();
+      provider.addScope('email');
+      provider.addScope('profile');
+      const cred = await signInWithPopup(auth, provider);
+      const u = cred.user;
+      currentCloudUser = u;
+      const profile = {
+        uid: u.uid,
+        name: u.displayName || 'مستخدم جوجل',
+        email: (u.email || '').toLowerCase(),
+        avatar: u.photoURL || '',
+        provider: 'google'
+      };
+      if (typeof completeGoogleSignIn === 'function') completeGoogleSignIn(profile);
+      await loadUserDataFromCloud(u.uid);
+    };
+
+    window.__sanadFirebaseSignOut = async () => {
+      await signOut(auth);
+      currentCloudUser = null;
+    };
+  }
+} catch (e) {}
+
+async function loadUserDataFromCloud(explicitUid) {
+  const uid = getEffectiveUid(explicitUid);
+  if (!db || !uid) return;
+  isHydrating = true;
+  if (typeof setSyncBadge === 'function') setSyncBadge('syncing');
+  try {
+    const ref = doc(db, 'artifacts', appId, 'users', uid, 'sanad_state', 'main');
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      const data = snap.data() || {};
+      const cloudCalls = Array.isArray(data.calls) ? data.calls : [];
+      const map = new Map();
+      calls.forEach(c => { if (c && c.id != null) map.set(String(c.id), c); });
+      cloudCalls.forEach(c => { if (c && c.id != null) map.set(String(c.id), c); });
+      calls = Array.from(map.values()).sort((a, b) => new Date(b.ts) - new Date(a.ts));
+      if (typeof persist === 'function') persist();
+
+      if (data.cfg && typeof data.cfg === 'object') {
+        const mergedFu = Object.assign({}, data.cfg.fu || {}, cfg.fu || {});
+        cfg = Object.assign({}, data.cfg, cfg, { fu: mergedFu });
+        cfg.lang = (cfg.lang === 'en') ? 'en' : 'ar';
+        if (typeof pcfg === 'function') pcfg();
+      }
+      if (typeof applyLanguage === 'function') applyLanguage();
+      if (typeof setSyncBadge === 'function') setSyncBadge('cloud_ok');
+    } else {
+      await saveUserDataToCloud(uid);
+    }
+  } catch (e) {
+    if (typeof setSyncBadge === 'function') setSyncBadge('cloud_only_local');
+  } finally {
+    isHydrating = false;
+  }
+}
+
+async function saveUserDataToCloud(explicitUid) {
+  if (isHydrating) return;
+  const uid = getEffectiveUid(explicitUid);
+  if (!db || !uid) {
+    if (typeof setSyncBadge === 'function') setSyncBadge(googleUser && !googleUser.guest ? 'cloud_only_local' : 'local');
+    return;
+  }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    if (typeof setSyncBadge === 'function') setSyncBadge('syncing');
+    try {
+      const ref = doc(db, 'artifacts', appId, 'users', uid, 'sanad_state', 'main');
+      await setDoc(ref, {
+        email: currentCloudUser?.email || googleUser?.email || '',
+        name: currentCloudUser?.displayName || googleUser?.name || '',
+        calls,
+        cfg,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+      if (typeof setSyncBadge === 'function') setSyncBadge('cloud_ok');
+    } catch (e) {
+      if (typeof setSyncBadge === 'function') setSyncBadge('cloud_only_local');
+    }
+  }, 350);
+}
+
+window.__sanadSaveCloud = () => saveUserDataToCloud();
+window.__sanadSyncGoogleUser = (u) => { if (u?.uid) loadUserDataFromCloud(u.uid); };
+</script>
+</body>
+</html>
