@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Each signed-in user can only access their own SANAD state document.
+    match /artifacts/{appId}/users/{userId}/sanad_state/{docId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && docId == 'main'
+        && request.resource.data.keys().hasOnly(['email', 'name', 'calls', 'cfg', 'updatedAt'])
+        && request.resource.data.calls is list
+        && request.resource.data.calls.size() <= 50000
+        && request.resource.data.cfg is map;
+      allow delete: if false;
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
